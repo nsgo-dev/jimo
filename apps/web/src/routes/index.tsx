@@ -52,7 +52,7 @@ function Preview() {
 }
 
 function Home() {
-  const { tag } = useRelease()
+  const { tag, notarizationVerified } = useRelease()
   return <main>
     <section className="hero">
       <img className="landscape" alt="" src={import.meta.env.BASE_URL + 'ink-landscape.webp'}/>
@@ -63,7 +63,7 @@ function Home() {
         <DownloadLink/>
         <Link className="button" to="/guide/">快速上手<ArrowRight size={17}/></Link>
       </div>
-      <p className="note">Apple Silicon · 临时签名，未经 Apple 公证</p>
+      <p className="note">Apple Silicon{notarizationVerified && ' · Developer ID 签名 · Apple 已公证'}</p>
     </section>
     <Preview/>
     <section className="terminal">

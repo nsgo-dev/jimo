@@ -8,7 +8,7 @@ A native Markdown editor for macOS built with Go and [NSGo](https://github.com/n
 
 ## Install
 
-The current macOS build targets Apple Silicon. It is ad hoc signed and has not been notarized by Apple. macOS may block it from opening.
+The [v0.2.1 release](https://github.com/nsgo-dev/jimo/releases/tag/v0.2.1) targets Apple Silicon. YLDM Co., Ltd. (Team ID `LXCL4Z68GU`) signed Jimo.app with a Developer ID certificate. Apple notarized the app and the ZIP includes the stapled ticket.
 
 1. Download the ZIP archive and `SHA256SUMS` from the [same release](https://github.com/nsgo-dev/jimo/releases/latest).
 2. Run `shasum -a 256 -c SHA256SUMS` in the download directory. Verify that the archive reports `OK`.
