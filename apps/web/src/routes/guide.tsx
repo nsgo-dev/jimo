@@ -3,9 +3,10 @@ import { getCoreRowModel, getFilteredRowModel, useReactTable } from '@tanstack/r
 import { ArrowRight, Search } from 'lucide-react'
 import { useState } from 'react'
 import { DownloadLink, useRelease, Command } from '../shared'
+import { pageHead } from '../seo'
 
 export const Route = createFileRoute('/guide')({
-  head: () => ({ meta: [{ title: '使用指南 · 即墨 Jimo' }] }),
+  head: () => pageHead('guide/', '安装与快捷键指南 · 即墨 Jimo', '在 Apple Silicon Mac 上下载、校验和安装即墨，开始第一篇 Markdown 文稿，并查询保存、查找、切换源码和专注模式的快捷键。'),
   component: Guide,
 })
 

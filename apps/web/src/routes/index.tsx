@@ -5,8 +5,12 @@ import { ArrowRight, ChevronRight, CodeXml, Feather, Maximize2, PenLine, Scan, S
 import { useRef } from 'react'
 import { DownloadLink, useRelease } from '../shared'
 import { repo } from '../product'
+import { pageHead } from '../seo'
 
-export const Route = createFileRoute('/')({ component: Home })
+export const Route = createFileRoute('/')({
+  head: () => pageHead('', '即墨 Jimo · macOS 原生 Markdown 编辑器', '即墨是一款基于 NSGo 的 macOS 原生 Markdown 编辑器。即时排版、源码和专注模式随时切换，也可通过命令行导出 HTML、提取大纲和统计字数。'),
+  component: Home,
+})
 
 const modes = [
   { name: '写作', icon: PenLine, image: 'writing', caption: '边写边排版，用大纲跳转到任意章节。' },
