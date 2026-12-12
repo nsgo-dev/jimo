@@ -84,7 +84,14 @@ func root(cx *core.Scope) core.Node {
 		}
 	})
 	for key, action := range map[string]func(){
-		"mod+k": w.editLink,
+		"mod+k": w.editLink, "mod+q": cx.RequestQuit,
+		"mod+w": func() {
+			if win := cx.CurrentWindow(); win != nil {
+				w.guard(win.Close)
+			} else {
+				cx.RequestQuit()
+			}
+		},
 		"mod+n": w.newFile, "mod+o": w.pick, "mod+s": w.save, "mod+shift+s": w.saveAs,
 		"mod+/": w.toggleSource, "mod+f": w.showSearch, "mod+g": func() { w.find(false) }, "mod+shift+g": func() { w.find(true) },
 		"mod+shift+f": w.toggleFocus, "mod+shift+o": w.toggleOutline,

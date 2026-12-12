@@ -47,6 +47,16 @@ func TestWorkspace(t *testing.T) {
 	app.Find("text:1 处")
 	app.Press("id:next")
 	app.Press("id:close-search")
+	for _, key := range []string{"mod+w", "mod+q"} {
+		app.Press("id:section-0")
+		before := len(app.Alerts())
+		app.Key(key)
+		if len(app.Alerts()) <= before {
+			t.Fatalf("no confirmation for %s", key)
+		}
+		app.Answer(2)
+		app.Find("id:section-0")
+	}
 	app.Press("id:new")
 	if len(app.Alerts()) == 0 {
 		t.Fatal("missing unsaved changes warning")
