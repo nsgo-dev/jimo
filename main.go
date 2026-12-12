@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"jimo/locales"
+
 	"github.com/nsgo-dev/nsgo"
 	"github.com/nsgo-dev/nsgo/base/editor"
 	rich "github.com/nsgo-dev/nsgo/base/richeditor"
@@ -59,7 +61,7 @@ func root(cx *core.Scope) core.Node {
 		if w.dirty() {
 			name += " · 未保存"
 		}
-		cx.SetTitle(name + " — MDEditor")
+		cx.SetTitle(name + " — " + locales.AppName(cx))
 	})
 	cx.OnOpenFiles(func(paths []string) {
 		if len(paths) > 0 {

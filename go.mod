@@ -1,4 +1,4 @@
-module mdeditor
+module jimo
 
 go 1.27.5
 

@@ -62,7 +62,7 @@ func (d *document) save(source string) error {
 	if err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(d.path), ".mdeditor-*")
+	tmp, err := os.CreateTemp(filepath.Dir(d.path), ".jimo-*")
 	if err != nil {
 		return err
 	}

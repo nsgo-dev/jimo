@@ -17,7 +17,7 @@ func TestWorkspace(t *testing.T) {
 	app := nsgotest.Start(t, root, nsgotest.Size(1100, 780))
 	app.WaitFor("id:section-2", 2*time.Second)
 	capture := func(name string) {
-		if dir := os.Getenv("MDEDITOR_CAPTURE"); dir != "" && nsgotest.Target() == "macos" {
+		if dir := os.Getenv("JIMO_CAPTURE"); dir != "" && nsgotest.Target() == "macos" {
 			app.Advance(500 * time.Millisecond)
 			if err := os.WriteFile(filepath.Join(dir, name+".png"), app.CapturePNG(), 0600); err != nil {
 				t.Fatal(err)
@@ -165,5 +165,19 @@ func TestProtectedSource(t *testing.T) {
 	app.Press("id:save")
 	if got, err := os.ReadFile(path); err != nil || string(got) != src {
 		t.Fatal("source changed", err)
+	}
+}
+
+func TestWindowName(t *testing.T) {
+	for _, tc := range []struct{ lang, name string }{{"en", "Jimo"}, {"zh-Hans", "即墨"}, {"zh-Hant", "即墨"}} {
+		t.Run(tc.lang, func(t *testing.T) {
+			app := nsgotest.Start(t, func(cx *core.Scope) core.Node {
+				cx.SetLocale(tc.lang)
+				return root(cx)
+			}, nsgotest.Size(900, 600))
+			if !strings.HasSuffix(app.Title, " — "+tc.name) {
+				t.Fatalf("window title in %s: %q", tc.lang, app.Title)
+			}
+		})
 	}
 }
