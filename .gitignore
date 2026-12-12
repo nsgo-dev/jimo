@@ -1,0 +1,6 @@
+/.nsgo/
+/dist/
+/mdeditor
+/.test-log
+/.native-log
+/.build-log
