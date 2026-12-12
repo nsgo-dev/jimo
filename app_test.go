@@ -18,6 +18,7 @@ func TestWorkspace(t *testing.T) {
 	app.WaitFor("id:section-2", 2*time.Second)
 	capture := func(name string) {
 		if dir := os.Getenv("MDEDITOR_CAPTURE"); dir != "" && nsgotest.Target() == "macos" {
+			app.Advance(500 * time.Millisecond)
 			if err := os.WriteFile(filepath.Join(dir, name+".png"), app.CapturePNG(), 0600); err != nil {
 				t.Fatal(err)
 			}
@@ -25,7 +26,7 @@ func TestWorkspace(t *testing.T) {
 	}
 	capture("writing")
 	app.Press("id:section-1")
-	app.Press("id:mode")
+	app.Key("mod+/")
 	app.WaitFor("id:source", 2*time.Second)
 	capture("source")
 	app.Press("id:mode")
@@ -33,7 +34,7 @@ func TestWorkspace(t *testing.T) {
 	app.WaitFor("id:exit-focus", time.Second)
 	capture("focus")
 	app.Press("id:exit-focus")
-	app.Press("id:new")
+	app.Key("mod+n")
 	app.WaitFor("role:textbox", time.Second)
 	app.Type("role:textbox", "#")
 	app.Type("role:textbox", " ")
@@ -57,34 +58,102 @@ func TestWorkspace(t *testing.T) {
 	app.Find("text:暂无标题")
 }
 
-func TestFileWorkflow(t *testing.T) {
-	if nsgotest.Target() != "" {
-		t.Skip("uses headless file picker callbacks")
+func scratch(t *testing.T, app *nsgotest.App) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "草稿.md")
+	if err := os.WriteFile(path, nil, 0600); err != nil {
+		t.Fatal(err)
 	}
+	app.PickFiles = func(nsgotest.FilePick) []core.File { return []core.File{{Path: path}} }
+	app.Key("mod+o")
+	app.WaitFor("text:暂无标题", 2*time.Second)
+	return path
+}
+
+func TestFileWorkflow(t *testing.T) {
 	app := nsgotest.Start(t, root, nsgotest.Size(800, 540))
-	app.Press("id:new")
+	path := filepath.Join(t.TempDir(), "草稿.md")
+	// Native targets cannot answer Save As yet. Exercise the same write and reopen cycle on an existing empty file there. https://github.com/nsgo-dev/nsgo/issues/4249
+	if nsgotest.Target() == "" {
+		app.Press("id:new")
+		app.SaveFile = func(nsgotest.FileSave) string { return path }
+	} else {
+		path = scratch(t, app)
+	}
 	app.Press("id:mode")
 	app.Type("role:textbox", "## 草稿")
 	app.Press("id:mode")
 	app.Find("id:section-0 >> text:草稿")
-	path := filepath.Join(t.TempDir(), "草稿.md")
-	app.SaveFile = func(nsgotest.FileSave) string { return path }
-	app.Press("id:save")
-	if len(app.Saves) != 1 || string(app.Saves[0].Data) != "## 草稿" {
+	app.Key("mod+s")
+	if nsgotest.Target() == "" && (len(app.Saves) != 1 || string(app.Saves[0].Data) != "## 草稿") {
 		t.Fatal("source was lost", app.Saves)
 	}
-	if err := os.WriteFile(path, app.Saves[0].Data, 0600); err != nil {
-		t.Fatal(err)
+	if saved, err := os.ReadFile(path); err != nil || string(saved) != "## 草稿" {
+		t.Fatalf("save as %q %v", saved, err)
 	}
 	app.Press("id:new")
 	app.PickFiles = func(nsgotest.FilePick) []core.File { return []core.File{{Path: path}} }
-	app.Press("id:open")
+	app.Key("mod+o")
 	app.Find("id:section-0 >> text:草稿")
 	app.Press("id:section-0")
 	app.Type("role:textbox", "新")
-	app.Press("id:save")
+	app.Key("mod+s")
 	data, err := os.ReadFile(path)
 	if err != nil || !strings.Contains(string(data), "新草稿") {
 		t.Fatalf("save %q %v", data, err)
+	}
+}
+
+func TestEditingControls(t *testing.T) {
+	app := nsgotest.Start(t, root, nsgotest.Size(800, 540))
+	path := scratch(t, app)
+	app.Type("role:textbox", "春天和春天")
+	app.Press("id:search")
+	app.Type("id:query", "春天")
+	app.Type("id:replacement", "夏日")
+	app.Press("id:replace-all")
+	app.Find("text:夏日和夏日")
+	app.Press("id:close-search")
+	app.Key("mod+z")
+	if !strings.Contains(strings.Join(app.Texts(), "|"), "春天和春天") {
+		t.Fatal("undo did not restore the original")
+	}
+	app.Key("mod+a")
+	app.Press("id:link")
+	app.Type("id:url", "https://example.org")
+	app.Press("id:apply-link")
+	app.Advance(400 * time.Millisecond)
+	app.Press("id:save")
+	if data, err := os.ReadFile(path); err != nil || !strings.Contains(string(data), "[春天和春天](https://example.org)") {
+		t.Fatalf("link %q %v", data, err)
+	}
+	path = scratch(t, app)
+	app.Press("id:insertTable")
+	app.Press("id:table-menu")
+	app.Press("id:addColumnAfter")
+	app.Press("id:save")
+	if data, err := os.ReadFile(path); err != nil || strings.Count(string(data), "---") != 4 {
+		t.Fatalf("table %q %v", data, err)
+	}
+}
+
+func TestProtectedSource(t *testing.T) {
+	app := nsgotest.Start(t, root, nsgotest.Size(900, 600))
+	path := filepath.Join(t.TempDir(), "raw.md")
+	const src = "<!-- keep -->\n\n## 内容"
+	if err := os.WriteFile(path, []byte(src), 0600); err != nil {
+		t.Fatal(err)
+	}
+	app.PickFiles = func(nsgotest.FilePick) []core.File { return []core.File{{Path: path}} }
+	app.Press("id:open")
+	app.Find("id:source")
+	app.Press("id:mode")
+	if len(app.Alerts()) == 0 {
+		t.Fatal("missing protection notice")
+	}
+	app.Answer(0)
+	app.Press("id:save")
+	if got, err := os.ReadFile(path); err != nil || string(got) != src {
+		t.Fatal("source changed", err)
 	}
 }

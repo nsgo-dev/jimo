@@ -73,7 +73,35 @@ func TestSearchAcrossMarks(t *testing.T) {
 	}
 }
 
+func TestInlineInput(t *testing.T) {
+	for _, text := range []string{"正文**加粗**继续", "正文*斜体*继续", "正文~~删除~~继续", "看`代码`示例", "看[原文](https://example.org)继续"} {
+		m := openText(t, "")
+		for _, r := range text {
+			m.TypeText(string(r), nil)
+		}
+		if got := m.value(); got != text+"\n" || strings.ContainsAny(m.Text(), "*~[`") {
+			t.Errorf("typing %q produced %q (%s)", text, got, m.Text())
+		}
+	}
+}
+
+func TestMixedContent(t *testing.T) {
+	m := openText(t, "段落 ![图](img.png) 文字\n\n```go\nfunc foo() {}\n```")
+	if m.base.Child(0).Child(1).Type.Name != "inlineImage" {
+		t.Fatal("inline image lost")
+	}
+	m.selectRange(1, 1)
+	m.TypeText("前", nil)
+	if !strings.Contains(m.value(), "![图](img.png)") {
+		t.Fatal(m.value())
+	}
+	if imageURI("/work/test.md", "images/pic%201.png") != "file:///work/images/pic%201.png" {
+		t.Fatal("relative URI")
+	}
+}
+
 func TestSourceSafety(t *testing.T) {
+	openText(t, "```markdown\n[n]: https://example.org\n```")
 	for _, src := range []string{"<div>保留</div>", "x <!--comment--> y", "---\ntitle: a\n---\nHello", "[n]: /page\n\n[n]"} {
 		if _, err := parse(src, nil); !errors.Is(err, sourceOnly) {
 			t.Fatalf("%q: %v", src, err)
@@ -82,6 +110,19 @@ func TestSourceSafety(t *testing.T) {
 	result, err := exportHTML("<x>", "# 标题\n\n<script>alert(1)</script>")
 	if err != nil || strings.Contains(string(result), "<script>") || !strings.Contains(string(result), "<h1>标题</h1>") {
 		t.Fatalf("%s %v", result, err)
+	}
+}
+
+func TestModeNavigation(t *testing.T) {
+	m := openText(t, "# 文稿\n\n甲\n\n## 下一段\n\n乙")
+	m.moveToLine(4)
+	if m.sourceLine() != 4 || m.State().Selection.Head() != outline(m.base)[1].pos {
+		t.Fatal("wrong section after returning to writing")
+	}
+	m.TypeText("新", nil)
+	m.moveToLine(6)
+	if m.sourceLine() != 6 || !strings.Contains(m.value(), "## 新下一段") {
+		t.Fatal(m.value())
 	}
 }
 

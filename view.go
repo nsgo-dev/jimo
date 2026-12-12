@@ -5,6 +5,7 @@ import (
 
 	"unicode"
 
+	"github.com/nsgo-dev/nsgo/base"
 	"github.com/nsgo-dev/nsgo/base/editor"
 	rich "github.com/nsgo-dev/nsgo/base/richeditor"
 	"github.com/nsgo-dev/nsgo/core"
@@ -44,9 +45,10 @@ func (w *workspace) view() core.Node {
 		core.Show{When: w.searching.Get, Then: w.searchBar},
 		core.View{Style: fill.Merge(core.Style{Direction: core.Row}), Children: []core.Node{
 			core.Show{When: func() bool { return w.sidebar.Get() && !w.focus.Get() && !w.source.Get() }, Then: w.outlinePane},
-			core.View{Style: fill.Merge(core.Style{AlignItems: core.AlignCenter}), Children: []core.Node{core.Dynamic(w.canvas)}},
+			core.View{Ref: &w.editorArea, Style: fill.Merge(core.Style{AlignItems: core.AlignCenter}), Children: []core.Node{core.Dynamic(w.canvas)}},
 		}},
 		w.status(),
+		w.linkDialog(),
 	}}
 }
 
@@ -86,15 +88,45 @@ func (w *workspace) formatBar(cx *core.Scope) core.Node {
 		command("toggleItalic", "斜体", "italic", lucide.Italic, nil),
 		command("toggleStrike", "删除线", "strike", lucide.Strikethrough, nil),
 		command("toggleCode", "行内代码", "code", lucide.Code, nil),
+		icon("link", "编辑链接", "mod+k", lucide.Link, w.editLink),
 		divider(),
 		command("toggleBulletList", "无序列表", "bulletList", lucide.List, nil),
 		command("toggleOrderedList", "有序列表", "orderedList", lucide.ListOrdered, nil),
 		command("toggleTaskList", "任务列表", "taskList", lucide.ListChecks, nil),
 		command("toggleBlockquote", "引用", "blockquote", lucide.TextQuote, nil),
 		command("toggleCodeBlock", "代码块", "codeBlock", lucide.SquareCode, nil),
-		command("insertTable", "插入表格", "table", lucide.Table, rich.Attrs{"rows": 3, "cols": 3, "withHeaderRow": true}),
+		core.Dynamic(func(cx *core.Scope) core.Node {
+			if w.inTable.Get() {
+				return w.tableMenu()
+			}
+			return command("insertTable", "插入表格", "table", lucide.Table, rich.Attrs{"rows": 3, "cols": 3, "withHeaderRow": true})
+		}),
 		icon("image", "插入图片…", "", lucide.ImagePlus, w.pickImage),
 	}}
+}
+
+func (w *workspace) tableMenu() core.Node {
+	item := func(text, name string) core.Node {
+		return ui.MenuItem{Text: text, TestID: name, OnSelect: func() { w.rich.RunNamed(name, nil); w.rich.Focus() }}
+	}
+	return ui.Menu{TestID: "table-menu", Label: "编辑表格", Trigger: ui.Button{Variant: ui.ButtonGhost, Icon: lucide.Table, Label: "编辑表格"}, Children: []core.Node{
+		item("在下方插入行", "addRowAfter"), item("在右侧插入列", "addColumnAfter"),
+		item("删除当前行", "deleteRow"), item("删除当前列", "deleteColumn"), item("删除表格", "deleteTable"),
+	}}
+}
+
+func (w *workspace) linkDialog() core.Node {
+	save := func() {
+		w.setLink()
+		w.linking.Set(false)
+		w.focusEditor()
+	}
+	return ui.Dialog{Title: "编辑链接", Open: w.linking.Get, OnOpenChange: func(open bool, _ base.Reason) { w.linking.Set(open) },
+		Children: []core.Node{ui.Input{Label: "链接地址", TestID: "url", AutoFocus: true, Placeholder: "https://", Value: w.href.Get, OnChange: w.href.Set, OnSubmit: func(string) { save() }}},
+		Footer: []core.Node{ui.Button{Variant: ui.ButtonGhost, Text: "移除链接", OnPress: func() { w.rich.RunNamed("unsetLink", nil); w.linking.Set(false); w.focusEditor() }},
+			ui.Button{Variant: ui.ButtonSecondary, Text: "取消", OnPress: func() { w.linking.Set(false) }},
+			ui.Button{Text: "确定", TestID: "apply-link", OnPress: save}},
+	}
 }
 
 func (w *workspace) outlinePane(cx *core.Scope) core.Node {
@@ -188,6 +220,10 @@ func (w *workspace) searchBar(cx *core.Scope) core.Node {
 			core.Text{Style: caption.Merge(core.Style{MinWidth: core.Pt(50), TextAlign: core.TextAlignCenter}), ContentFunc: w.matchCount},
 			icon("previous", "上一处", "mod+shift+g", lucide.ChevronUp, func() { w.find(true) }),
 			icon("next", "下一处", "mod+g", lucide.ChevronDown, func() { w.find(false) }),
+			divider(),
+			ui.Input{TestID: "replacement", Label: "替换为", Placeholder: "替换为", Value: w.replacement.Get, OnChange: w.replacement.Set, OnSubmit: func(string) { w.replace(false) }, Style: core.Style{Width: core.Pt(180)}},
+			icon("replace", "替换当前", "", lucide.Replace, func() { w.replace(false) }),
+			icon("replace-all", "全部替换", "", lucide.ReplaceAll, func() { w.replace(true) }),
 			icon("close-search", "关闭查找", "escape", lucide.X, w.closeSearch)}}
 }
 

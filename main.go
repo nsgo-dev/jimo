@@ -22,6 +22,9 @@ func main() {
 const welcome = "# 写作手记\n\n把想法写下来，再慢慢整理。选中一段文字，试试 **加粗**、*斜体* 或 `行内代码`。\n\n## 从一行开始\n\n在行首输入 `#` 和空格创建标题。左侧大纲会跟着标题更新，点一下就能跳转。\n\n> 好的初稿，给下一次修改留出空间。\n\n## 今天的清单\n\n- [x] 记下第一个想法\n- [ ] 补一段具体的例子\n- [ ] 读一遍，删去多余的词\n\n## 常用操作\n\n| 操作 | macOS | Windows / Linux |\n| --- | --- | --- |\n| 新建文档 | ⌘ N | Ctrl N |\n| 切换源码 | ⌘ / | Ctrl / |\n| 保存 | ⌘ S | Ctrl S |\n"
 
 type workspace struct {
+	editorArea                        core.Ref
+	linking, inTable                  *core.Signal[bool]
+	href                              *core.Signal[string]
 	cx                                *core.Scope
 	file                              document
 	sample                            bool
@@ -32,7 +35,7 @@ type workspace struct {
 	pending                           bool
 	mount, revision, content          *core.Signal[int]
 	source, sidebar, focus, searching *core.Signal[bool]
-	query                             *core.Signal[string]
+	query, replacement                *core.Signal[string]
 	result                            *core.Signal[editor.SearchResult]
 	notice                            *core.Signal[string]
 	stopNotice                        func() bool
@@ -40,7 +43,9 @@ type workspace struct {
 
 func root(cx *core.Scope) core.Node {
 	w := &workspace{cx: cx, mount: core.NewSignal(cx, 0), revision: core.NewSignal(cx, 0), content: core.NewSignal(cx, 0),
-		source: core.NewSignal(cx, false), sidebar: core.NewSignal(cx, true), focus: core.NewSignal(cx, false),
+		linking: core.NewSignal(cx, false), inTable: core.NewSignal(cx, false), href: core.NewSignal(cx, ""),
+		replacement: core.NewSignal(cx, ""),
+		source:      core.NewSignal(cx, false), sidebar: core.NewSignal(cx, true), focus: core.NewSignal(cx, false),
 		searching: core.NewSignal(cx, false), query: core.NewSignal(cx, ""), result: core.NewSignal(cx, editor.SearchResult{}), notice: core.NewSignal(cx, "")}
 	w.load(document{original: welcome}, true)
 	cx.Cleanup(func() {
@@ -79,11 +84,14 @@ func root(cx *core.Scope) core.Node {
 		}
 	})
 	for key, action := range map[string]func(){
+		"mod+k": w.editLink,
 		"mod+n": w.newFile, "mod+o": w.pick, "mod+s": w.save, "mod+shift+s": w.saveAs,
 		"mod+/": w.toggleSource, "mod+f": w.showSearch, "mod+g": func() { w.find(false) }, "mod+shift+g": func() { w.find(true) },
 		"mod+shift+f": w.toggleFocus, "mod+shift+o": w.toggleOutline,
 	} {
 		cx.OnKeyWith(key, core.KeyOptions{When: core.KeyAlways}, action)
+		// Focus-local shortcuts take precedence over the editor's own keymap.
+		cx.OnKeyWith(key, core.KeyOptions{When: core.KeyAlways, FocusWithin: &w.editorArea}, action)
 	}
 	cx.OnKey("escape", func() {
 		if w.searching.GetUntracked() {
@@ -139,11 +147,13 @@ func (w *workspace) attach(m *manuscript) {
 		w.stop = nil
 	}
 	w.rich = m
+	w.inTable.Set(m != nil && m.IsActive("table", nil))
 	if m == nil {
 		return
 	}
 	prev := m.State().Doc
 	w.stop = m.Subscribe(func(st *rich.State, _ []*rich.Transaction) {
+		w.inTable.Set(m.IsActive("table", nil))
 		bump(w.revision)
 		if prev != st.Doc {
 			prev = st.Doc
@@ -169,7 +179,11 @@ func (w *workspace) load(d document, sample bool) {
 }
 
 func (w *workspace) toggleSource() {
+	line := 0
 	if w.source.GetUntracked() {
+		if sels := w.code.Selections(); len(sels) > 0 {
+			line = sels[len(sels)-1].Head.Line
+		}
 		if w.rich == nil || w.rich.value() != w.raw {
 			m, err := parse(w.raw, w.openURL)
 			if err != nil {
@@ -178,10 +192,16 @@ func (w *workspace) toggleSource() {
 			}
 			w.attach(m)
 		}
+		w.rich.moveToLine(line)
 		w.source.Set(false)
 	} else {
 		w.raw = w.rich.value()
+		line = w.rich.sourceLine()
 		w.source.Set(true)
+		w.cx.Post(func() {
+			p := editor.Position{Line: line}
+			w.code.SetSelections([]editor.Selection{{Head: p, Anchor: p}})
+		})
 	}
 	bump(w.mount)
 	bump(w.content)
@@ -195,6 +215,41 @@ func (w *workspace) openURL(href string) {
 	if err == nil && (u.Scheme == "https" || u.Scheme == "http") && u.Host != "" {
 		w.cx.OpenURL(href, nil)
 	}
+}
+
+func (w *workspace) editLink() {
+	if w.source.GetUntracked() || w.searching.GetUntracked() {
+		return
+	}
+	st := w.rich.State()
+	t := st.Schema.Marks["link"]
+	w.href.Set("")
+	if from, to, ok := rich.MarkRange(st.Selection.FromPos(), t); ok {
+		mark := t.IsInSet(st.Doc.Resolve(from).NodeAfter().Marks)
+		href, _ := mark.Attrs["href"].(string)
+		w.href.Set(href)
+		if st.Selection.Empty() {
+			w.rich.selectRange(from, to)
+		}
+	}
+	w.linking.Set(true)
+}
+
+func (w *workspace) setLink() {
+	href := strings.TrimSpace(w.href.GetUntracked())
+	u, err := url.Parse(href)
+	if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
+		w.message("请输入完整的 HTTP 或 HTTPS 链接")
+		return
+	}
+	href = strings.NewReplacer("(", "%28", ")", "%29").Replace(u.String())
+	st := w.rich.State()
+	if !st.Selection.Empty() {
+		w.rich.RunNamed("setLink", rich.Attrs{"href": href})
+		return
+	}
+	link := st.Schema.Marks["link"].Create(rich.Attrs{"href": href})
+	w.rich.Dispatch(st.Tr().ReplaceSelectionWith(st.Schema.Text(href, link), false).ScrollIntoView())
 }
 
 func (w *workspace) guard(next func()) {
@@ -363,4 +418,39 @@ func (w *workspace) matchCount() string {
 	}
 	w.content.Get()
 	return fmt.Sprintf("%d 处", len(matches(w.rich.State().Doc, q)))
+}
+
+func (w *workspace) replace(all bool) {
+	q, repl := w.query.GetUntracked(), w.replacement.GetUntracked()
+	if q == "" {
+		return
+	}
+	if w.source.GetUntracked() {
+		if all {
+			w.code.ReplaceAll(repl)
+		} else {
+			w.code.Replace(repl)
+		}
+		return
+	}
+	st := w.rich.State()
+	hits := matches(st.Doc, q)
+	if len(hits) == 0 {
+		return
+	}
+	if !all {
+		for _, h := range hits {
+			if h.start == st.Selection.From() && h.end == st.Selection.To() {
+				w.rich.Dispatch(rich.CloseHistory(st.Tr().InsertText(repl, h.start, h.end)))
+				break
+			}
+		}
+		w.find(false)
+		return
+	}
+	tr := st.Tr()
+	for i := len(hits) - 1; i >= 0; i-- {
+		tr.InsertText(repl, hits[i].start, hits[i].end)
+	}
+	w.rich.Dispatch(rich.CloseHistory(tr.ScrollIntoView()))
 }
