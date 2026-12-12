@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 	"unicode/utf16"
 
 	rich "github.com/nsgo-dev/nsgo/base/richeditor"
@@ -268,4 +269,14 @@ func matches(doc *rich.Node, query string) []match {
 	})
 	flush()
 	return hits
+}
+
+func characterCount(s string) int {
+	n := 0
+	for _, r := range s {
+		if !unicode.IsSpace(r) {
+			n++
+		}
+	}
+	return n
 }

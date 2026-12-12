@@ -31,6 +31,10 @@ func readDocument(path string) (document, error) {
 	if err != nil {
 		return document{}, err
 	}
+	return decodeDocument(name, data)
+}
+
+func decodeDocument(name string, data []byte) (document, error) {
 	if !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0 {
 		return document{}, errors.New("请选择 UTF-8 编码的文本文件")
 	}
@@ -55,9 +59,17 @@ func (d document) encode(source string) []byte {
 
 var errChanged = errors.New("磁盘上的文件已更改。请另存为新文件，避免覆盖外部修改。")
 
-// Write beside the target so a failed write cannot truncate the original.
 func (d *document) save(source string) error {
 	data := d.encode(source)
+	if err := d.replace(data); err != nil {
+		return err
+	}
+	d.disk, d.original = data, source
+	return nil
+}
+
+// Write beside the target so a failed write cannot truncate the original.
+func (d document) replace(data []byte) error {
 	info, err := os.Stat(d.path)
 	if err != nil {
 		return err
@@ -90,7 +102,6 @@ func (d *document) save(source string) error {
 	if err = os.Rename(tmp.Name(), d.path); err != nil {
 		return err
 	}
-	d.disk, d.original = data, source
 	return nil
 }
 

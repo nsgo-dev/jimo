@@ -18,7 +18,22 @@ import (
 )
 
 func main() {
-	nsgo.Run(root, nsgo.Appearance(core.AppearanceLight), nsgo.WindowSize(1100, 780), nsgo.WindowConstraints(core.WindowConstraints{MinWidth: 800, MinHeight: 480}))
+	if status := runCLI(os.Args[1:], os.Stdin, os.Stdout, os.Stderr, startEditor); status != 0 {
+		os.Exit(status)
+	}
+}
+
+func startEditor(req launchRequest) {
+	opts := []nsgo.Option{nsgo.Appearance(core.AppearanceLight), nsgo.WindowSize(1100, 780), nsgo.WindowConstraints(core.WindowConstraints{MinWidth: 800, MinHeight: 480})}
+	if req.separate {
+		// A file handoff cannot carry stdin, presentation settings or the requested line.
+		opts = append(opts, nsgo.InstanceKey(fmt.Sprintf("cli-%d", os.Getpid())), nsgo.LaunchFiles(nil))
+	} else if req.doc != nil {
+		path := req.doc.path
+		opts = append(opts, nsgo.LaunchFiles(func([]string) []string { return []string{path} }))
+		req.doc = nil
+	}
+	nsgo.Run(func(cx *core.Scope) core.Node { return editorRoot(cx, req) }, opts...)
 }
 
 const welcome = "# 写作手记\n\n把想法写下来，再慢慢整理。选中一段文字，试试 **加粗**、*斜体* 或 `行内代码`。\n\n## 从一行开始\n\n在行首输入 `#` 和空格创建标题。左侧大纲会跟着标题更新，点一下就能跳转。\n\n> 好的初稿，给下一次修改留出空间。\n\n## 今天的清单\n\n- [x] 记下第一个想法\n- [ ] 补一段具体的例子\n- [ ] 读一遍，删去多余的词\n\n## 常用操作\n\n| 操作 | macOS | Windows / Linux |\n| --- | --- | --- |\n| 新建文档 | ⌘ N | Ctrl N |\n| 切换源码 | ⌘ / | Ctrl / |\n| 保存 | ⌘ S | Ctrl S |\n"
@@ -44,12 +59,38 @@ type workspace struct {
 }
 
 func root(cx *core.Scope) core.Node {
+	return editorRoot(cx, launchRequest{})
+}
+
+func editorRoot(cx *core.Scope, req launchRequest) core.Node {
 	w := &workspace{cx: cx, mount: core.NewSignal(cx, 0), revision: core.NewSignal(cx, 0), content: core.NewSignal(cx, 0),
 		linking: core.NewSignal(cx, false), inTable: core.NewSignal(cx, false), href: core.NewSignal(cx, ""),
 		replacement: core.NewSignal(cx, ""),
 		source:      core.NewSignal(cx, false), sidebar: core.NewSignal(cx, true), focus: core.NewSignal(cx, false),
 		searching: core.NewSignal(cx, false), query: core.NewSignal(cx, ""), result: core.NewSignal(cx, editor.SearchResult{}), notice: core.NewSignal(cx, "")}
-	w.load(document{original: welcome}, true)
+	if req.doc == nil {
+		w.load(document{original: welcome}, true)
+	} else {
+		w.load(*req.doc, false)
+		if req.doc.path == "" {
+			// Piped text has not been saved anywhere yet.
+			w.file.original = ""
+			w.file.disk = nil
+		}
+		if req.source {
+			w.source.Set(true)
+		}
+		w.focus.Set(req.focus)
+		if req.line > 0 {
+			cx.Post(func() {
+				if w.source.GetUntracked() {
+					w.code.GoToLine(req.line - 1)
+				} else {
+					w.rich.moveToLine(req.line - 1)
+				}
+			})
+		}
+	}
 	cx.Cleanup(func() {
 		if w.stop != nil {
 			w.stop()
@@ -68,9 +109,6 @@ func root(cx *core.Scope) core.Node {
 			w.guard(func() { w.open(paths[0]) })
 		}
 	})
-	if len(os.Args) > 1 && !strings.HasPrefix(os.Args[1], "-") {
-		cx.Post(func() { w.open(os.Args[1]) })
-	}
 	if win := cx.CurrentWindow(); win != nil {
 		win.OnClosing(cx, func(e *core.WindowClosing) {
 			if w.pending || w.dirty() {

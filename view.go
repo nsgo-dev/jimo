@@ -3,8 +3,6 @@ package main
 import (
 	"fmt"
 
-	"unicode"
-
 	"github.com/nsgo-dev/nsgo/base"
 	"github.com/nsgo-dev/nsgo/base/editor"
 	rich "github.com/nsgo-dev/nsgo/base/richeditor"
@@ -250,13 +248,7 @@ func (w *workspace) status() core.Node {
 				} else {
 					text = w.rich.Text()
 				}
-				n := 0
-				for _, r := range text {
-					if !unicode.IsSpace(r) {
-						n++
-					}
-				}
-				return fmt.Sprintf("%d 字", n)
+				return fmt.Sprintf("%d 字", characterCount(text))
 			}},
 			divider(), ui.Button{TestID: "mode", Variant: ui.ButtonGhost, TextFunc: func() string {
 				if w.source.Get() {
