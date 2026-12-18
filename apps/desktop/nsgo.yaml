@@ -7,13 +7,15 @@ release:
   github: nsgo-dev/jimo
 
 # The Mac release job selects direct only after a maintainer pins the
-# public Ed25519 key here. Other targets keep their distribution channel.
+# public update key here. Other targets keep their distribution channel.
 updates:
   channel: none
   key: ""
   automatic: true
   automatic_downloads: false
   interval: 24h
+  # No Jimo release shipped Sparkle, so no installed copy reads the old appcasts.
+  legacy_appcasts: false
 
 dev:
   target: native

@@ -7,16 +7,16 @@ app="$output/Jimo-$VERSION-macos_universal/Jimo.app"
 dmg="$output/releases/jimo-$VERSION-macos-universal.dmg"
 build=(nsgo build -target macos_universal -output "$output")
 key=$(ruby -ryaml -e 'puts YAML.safe_load(File.read("apps/desktop/nsgo.yaml")).dig("updates", "key").to_s.strip')
-feed="$output/releases/appcast-macos_universal.xml"
+manifest="$output/releases/nsgo-update.yaml"
 if [[ -n "$key" ]]; then
   if [[ ${1:-} == --sign ]]; then
     : "${NSGO_UPDATES_KEY:?Missing the update signing key for the configured public key}"
   fi
-  # Render commit subjects as literal text, without links or remote images.
+  # Escape Markdown punctuation so commit subjects stay literal text.
   base=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' HEAD^ 2>/dev/null || true)
   notes="$RUNNER_TEMP/jimo-notes.md"
   git log --max-count=20 --format=%s "${base:+$base..}HEAD" |
-    ruby -ne 'puts "- " + $_.chomp.gsub(/[[:punct:]]/) { |c| "&##{c.ord};" }' > "$notes"
+    ruby -ne 'puts "- " + $_.chomp.gsub(/[!-\/:-@\[-`{-~]/) { |c| "\\" + c }' > "$notes"
   build+=(-channel direct -release-notes "$notes")
 fi
 
@@ -45,13 +45,10 @@ fi
 "${build[@]}" ./apps/desktop
 unset NSGO_UPDATES_KEY
 if [[ -n "$key" ]]; then
-  info="$app/Contents/Info.plist"
-  test -d "$app/Contents/Frameworks/Sparkle.framework"
-  test "$(plutil -extract SUPublicEDKey raw "$info")" = "$key"
-  test "$(plutil -extract SUFeedURL raw "$info")" = "https://github.com/nsgo-dev/jimo/releases/latest/download/appcast-macos_universal.xml"
-  test "$(plutil -extract SUEnableAutomaticChecks raw "$info")" = true
-  test "$(plutil -extract SUScheduledCheckInterval raw "$info")" = 86400
-  test "$(plutil -extract SUAutomaticallyUpdate raw "$info")" = false
+  # NSGo's own updater replaces Sparkle, and no Jimo release ever shipped Sparkle.
+  test ! -e "$app/Contents/Frameworks/Sparkle.framework"
+  test ! -e "$output/releases/appcast-macos_universal.xml"
+  test -f "$manifest"
 fi
 archs=$(lipo -archs "$app/Contents/MacOS/Jimo")
 for arch in arm64 x86_64; do
@@ -79,6 +76,8 @@ fi
 mkdir -p dist/release
 cp "$dmg" dist/release/
 if [[ -n "$key" && ${1:-} == --sign ]]; then
-  go run .github/scripts/verify-appcast.go "$key" "$feed" "$dmg" "$VERSION"
-  cp "$feed" dist/release/
+  # Check the manifest's signature, size and SHA-256 against the final notarized DMG.
+  nsgo publish preflight updates -target macos_universal -channel direct -installers -output "$output" -version "$VERSION" ./apps/desktop
+  shopt -s nullglob
+  cp "$manifest" "$output"/releases/nsgo-update-notes-*.md dist/release/
 fi
