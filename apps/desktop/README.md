@@ -19,7 +19,7 @@ The focus button hides the toolbar and side panels while keeping the document in
 In the macOS app, choose **Jimo → Check for Updates…** below **About**. **Automatically Check for Updates** is on by default. Turn it off in the same menu to check only when you ask. If you use 0.3.1 or earlier, install 0.3.2 or later once from [Jimo releases](https://github.com/nsgo-dev/jimo/releases/latest).
 
 - The standard Mac build checks the latest stable GitHub release once a day while running. It retries after an hour if the request fails. It sends no document text, filenames, paths or reading positions. A new version appears in the status bar outside focus mode. Click it to read the summary. **Open Page** opens the official release with full notes and a universal DMG to install yourself.
-- A Mac release with a signed update feed uses NSGo and Sparkle for the schedule, release notes, installation and restart. Automatic downloading is off by default. The GitHub page checker stays off in this mode.
+- A Mac release with a signed update manifest uses NSGo's built-in updater for the schedule, release notes, installation and restart. Automatic downloading is off by default. The GitHub page checker stays off in this mode.
 - Jimo asks about unsaved work before quitting. After a version increase, a normal launch tries to reopen the last unchanged file at its previous line or PDF page. A file you open explicitly or work you start takes priority. Jimo skips password-protected PDFs, legacy Word previews and unnamed drafts. Kept drafts remain available through [local recovery](#local-recovery).
 
 ### Ejecting the installer

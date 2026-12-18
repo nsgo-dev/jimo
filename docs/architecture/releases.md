@@ -33,7 +33,9 @@ Every Mac build offers **Check for Updates…** and an automatic daily check. Wh
 
 Without a key, the app itself polls the latest stable GitHub release and shows a notice that opens the release page. It never downloads an installer and sends no document data.
 
-With a key, the release maintainer stores the matching secret as `NSGO_UPDATES_KEY`, and packaging selects the `direct` channel. NSGo's updater then owns the schedule, notes, installation and restart, and the page checker stays off. Packaging embeds Sparkle, checks the feed URL and schedule in the packaged app and verifies the update signature against the final notarized DMG before `appcast-macos_universal.xml` joins the release. A configured release fails if the key or feed is missing or invalid.
+With a key, the release maintainer stores the matching secret as `NSGO_UPDATES_KEY` (create the pair with `nsgo keygen`), and packaging selects the `direct` channel. NSGo's built-in updater then owns the schedule, notes, download, installation and restart, and the page checker stays off. The build writes a signed `nsgo-update.yaml` manifest for the DMG, with recent commit subjects as its notes, and `nsgo publish preflight updates` verifies it against the final notarized DMG before it joins the release.
+
+A configured release fails if the key or manifest is missing or invalid. No Jimo release shipped Sparkle, so the release writes no legacy appcasts.
 
 Keep the secret out of the working tree, keep the same key across releases so installed apps can verify their successors, and keep it separate from the Apple signing identity.
 
