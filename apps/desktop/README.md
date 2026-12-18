@@ -1,10 +1,14 @@
 # Jimo desktop
 
+This guide covers the desktop app's languages, formats, review tools, recovery, export and command line. Contributors start with [ARCHITECTURE.md](../../ARCHITECTURE.md).
+
+## Languages
+
 Open the language picker in the status bar to follow the system or save a preference. Search using a language’s own name, its name in the current UI or English, or a language code such as `ar`, `pt-BR` or `zh-TW`. Arrow keys move through results and Return applies a choice. Escape clears a search or closes the picker. Changing languages updates the untouched welcome document and leaves your own text intact.
 
 The picker lists the [bundled languages](locales/) automatically. Arabic, Hebrew, Persian and Urdu use a mirrored interface. Paragraphs follow their own writing direction. Source and code blocks stay left to right. HTML and PDF export infer direction from the content of each block, independently of the UI language. Language hints for font selection are heuristic, especially for scripts shared by multiple languages.
 
-The new translations are machine-assisted. Corrections from native speakers are welcome. The app uses static resources and needs no translation service.
+The translations are machine-assisted, and corrections from native speakers are welcome; [ARCHITECTURE.md](../../ARCHITECTURE.md#verification) explains how to edit them. The app needs no translation service.
 
 ## Mac window controls
 
@@ -15,7 +19,7 @@ The focus button hides the toolbar and side panels while keeping the document in
 In the macOS app, choose **Jimo → Check for Updates…** below **About**. **Automatically Check for Updates** is on by default. Turn it off in the same menu to check only when you ask. If you use 0.3.1 or earlier, install 0.3.2 or later once from [Jimo releases](https://github.com/nsgo-dev/jimo/releases/latest).
 
 - The standard Mac build checks the latest stable GitHub release once a day while running. It retries after an hour if the request fails. It sends no document text, filenames, paths or reading positions. A new version appears in the status bar outside focus mode. Click it to read the summary. **Open Page** opens the official release with full notes and a universal DMG to install yourself.
-- A Mac release with a signed update feed uses NSGo and Sparkle for the schedule, release notes, installation and restart. Automatic downloading is off by default. The GitHub page checker stays off in this mode.
+- A Mac release with a signed update manifest uses NSGo's built-in updater for the schedule, release notes, installation and restart. Automatic downloading is off by default. The GitHub page checker stays off in this mode.
 - Jimo asks about unsaved work before quitting. After a version increase, a normal launch tries to reopen the last unchanged file at its previous line or PDF page. A file you open explicitly or work you start takes priority. Jimo skips password-protected PDFs, legacy Word previews and unnamed drafts. Kept drafts remain available through [local recovery](#local-recovery).
 
 ### Ejecting the installer
@@ -28,7 +32,7 @@ The shortcut recognizes the standard universal DMG name and layout. It checks th
 
 ## Document formats
 
-This section describes a build from this branch. Downloaded releases may have a smaller feature set. Use **File → Open** or drop a file onto the window. When several documents arrive together the remaining filenames stay in a queue. Open or dismiss each one in turn. The Clips notebook stays with the window.
+Use **File → Open** or drop a file onto the window. When several documents arrive together the remaining filenames stay in a queue. Open or dismiss each one in turn. The Clips notebook stays with the window.
 
 | Format | What you can do | What Save does |
 | --- | --- | --- |
@@ -95,41 +99,17 @@ PDF export requires local Chrome or Chromium. Set `JIMO_CHROME` to its executabl
 
 The check recognizes Chromium’s Type 3 glyph names and identity-mapped composite fonts. It cannot detect missing characters inside pictures or outlines, every font encoding, or incorrect shaping. Check appearance and page breaks in the preview.
 
-Reading view, PDF and HTML support Markdown footnotes, `$…$`, `$$…$$` and fenced `math`, `tex`, `latex` and `mermaid` blocks. Inline TeX and reference definitions open in source mode to preserve the original. Math and diagrams also need local Chrome or Chromium. The bundled [KaTeX](assets/renderer/katex.LICENSE) and [Mermaid](assets/renderer/mermaid.LICENSE) scripts run in a temporary profile with network access restricted. The resulting math is MathML and diagrams are static SVG images. Diagram configuration and click directives are unsupported. See the [third-party notices](assets/renderer/mermaid.NOTICES). To rebuild the compressed assets, run `go generate .` in this directory with npm installed. The update script checks the pinned package hashes before extracting them.
+Reading view, PDF and HTML support Markdown footnotes, `$…$`, `$$…$$` and fenced `math`, `tex`, `latex` and `mermaid` blocks. Inline TeX and reference definitions open in source mode to preserve the original. Math and diagrams also need local Chrome or Chromium. The bundled [KaTeX](assets/renderer/katex.LICENSE) and [Mermaid](assets/renderer/mermaid.LICENSE) scripts run in a temporary profile with network access restricted. The resulting math is MathML and diagrams are static SVG images. Diagram configuration and click directives are unsupported. See the [third-party notices](assets/renderer/mermaid.NOTICES).
 
 ## Command line
 
 Use `open` for any supported file and `new` or `append` for writable formats. Piped input defaults to Markdown. The Markdown operations `outline`, `stats` and `export` retain their behavior for extensionless scripts. Add `--format markdown` to those commands when an existing script treats a .txt file as Markdown. For `open`, explicitly overriding a file's normal format with `--format markdown|text|latex` opens a separate draft. Choose a matching output extension for export, even with `--force`.
 
-From this directory, run `go run . --help` for all commands. Help and human-readable statistics follow `LC_ALL`, `LC_MESSAGES` and `LANG` in that order. JSON field names are stable.
+Run `jimo --help` for all commands. Help and human-readable statistics follow `LC_ALL`, `LC_MESSAGES` and `LANG` in that order. JSON field names are stable.
 
 ```sh
-go run . export notes.md -o notes.pdf
-go run . export notes.md -o pocket.pdf --paper A5 --margin-mm 15 --page-numbers
-printf '# Hello\n' | go run . export - --pdf > hello.pdf
-LC_ALL=fr_CA.UTF-8 go run . --help
-```
-
-## Adding a built-in format
-
-Register the provider in `formats.go` with a stable ID, extensions, input limit, decoder, optional encoder and command IDs. Keep document decoding independent of the window. The host owns dialogs, destination checks, file changes, recovery and the notebook. Only include a writer for a format that can preserve the original. Add Finder associations in `nsgo.yaml` and test them with `TestFormatAssociations`.
-
-Use `commands.go` for command labels, shortcuts, visibility, target resolution and native menu integration. Supply localized labels and test an RTL layout, stale callbacks and the disabled command paths. Page navigation and Markdown publication reuse `internal/pages`. Word conversion in `internal/word` has no permission to save a document. Providers are trusted Go code shipped with the app. This build has no third-party executable loader or compiler service.
-
-## Contributing translations
-
-Edit the YAML files in `locales/`. Use `en.yaml` as the source for application keys and keep parameter names, Markdown, keyboard shortcuts and CLI flags intact. Set `languageName` to the language’s own name. For languages missing in the pinned NSGo version, the package sections in each YAML file also translate shared controls. Check for newly supplied translations when upgrading NSGo.
-
-Run these commands from `apps/desktop` with the NSGo CLI matching the repository’s `go.mod`. Commit the generated `locales/catalog_gen.go` alongside the YAML files.
-
-```sh
-nsgo i18n
-go test ./...
-go vet ./...
-```
-
-On macOS with Chrome or Chromium installed, run `JIMO_TEST_PDF=1 go test -count=1 ./...` to include PDF export. To test native language selection, a mixed Arabic/English draft and switching between rendered and source views, run
-
-```sh
-nsgo test -target macos -timeout 6m -run '^Test(LanguageSwitch|LanguagePicker|SavedLanguage|BidiWorkspace|EscapeAfterLanguageChange)$'
+jimo export notes.md -o notes.pdf
+jimo export notes.md -o pocket.pdf --paper A5 --margin-mm 15 --page-numbers
+printf '# Hello\n' | jimo export - --pdf > hello.pdf
+LC_ALL=fr_CA.UTF-8 jimo --help
 ```

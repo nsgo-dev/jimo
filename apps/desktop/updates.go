@@ -91,7 +91,7 @@ func readRelease(status int, body io.Reader) (release, error) {
 	return release{}, invalid
 }
 
-// Sparkle owns both timing and presentation on direct builds. The page
+// NSGo's updater owns both timing and presentation on direct builds. The page
 // checker has no installation privileges and never downloads an installer.
 type updateChecks struct {
 	cx        *core.Scope

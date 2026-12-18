@@ -13,3 +13,6 @@ dist/
 /output/
 /.playwright-cli/
 .DS_Store
+._*
+Thumbs.db
+desktop.ini

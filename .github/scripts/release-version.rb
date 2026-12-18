@@ -3,7 +3,7 @@ require "rubygems"
 
 config = YAML.safe_load(File.read("apps/desktop/nsgo.yaml"))
 version = config.fetch("version").to_s
-puts "appcast=#{!config.dig("updates", "key").to_s.strip.empty?}"
+puts "updates=#{!config.dig("updates", "key").to_s.strip.empty?}"
 stable = /\A(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\z/
 abort "Expected a stable desktop version, got #{version.inspect}" unless stable.match?(version)
 

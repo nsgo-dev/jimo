@@ -4488,109 +4488,6 @@ func init() {
 			return b.String()
 		},
 	})
-	baselocales.Supply("zh-Hant", baselocales.Translation{
-		Texts: map[string]string{
-			"diffExpandAll":             "全部展開",
-			"diffStage":                 "暫存",
-			"diffDiscardChanges":        "還原更改…",
-			"collapseMerge":             "收合合併",
-			"expandMerge":               "展開合併",
-			"colorHue":                  "色相",
-			"colorAlpha":                "不透明度",
-			"colorSaturationBrightness": "飽和度與亮度",
-			"colorHex":                  "十六進位色碼",
-			"colorEyeDropper":           "從螢幕取色",
-			"colorFormat":               "顏色格式",
-			"colorCopy":                 "複製顏色",
-			"colorRed":                  "紅色",
-			"colorGreen":                "綠色",
-			"colorBlue":                 "藍色",
-			"colorHueDegrees":           "色相角度",
-			"colorSaturationPercent":    "飽和度百分比",
-			"colorBrightnessPercent":    "亮度百分比",
-			"colorLightnessPercent":     "明度百分比",
-			"colorOpacityPercent":       "不透明度百分比",
-			"calendarPrevious":          "上個月",
-			"calendarNext":              "下個月",
-			"listClear":                 "清除",
-			"listNothingFound":          "找不到結果",
-			"listSearch":                "搜尋",
-			"commandSearch":             "搜尋指令",
-			"commandSearchPlaceholder":  "搜尋指令…",
-			"commandNoMatches":          "找不到相符的指令",
-			"commandLoading":            "載入中…",
-			"commandList":               "指令",
-			"breadcrumbsMore":           "更多",
-			"emojiPicker":               "表情符號選擇器",
-			"emojiSearch":               "搜尋表情符號",
-			"emojiSearchPlaceholder":    "搜尋表情符號…",
-			"emojiNoMatches":            "找不到相符的表情符號",
-			"emojiCategories":           "表情符號分類",
-			"emojiSkinTone":             "膚色",
-			"emojiSkinToneDefault":      "預設膚色",
-			"emojiSkinToneLight":        "淺膚色",
-			"emojiSkinToneMediumLight":  "較淺膚色",
-			"emojiSkinToneMedium":       "中等膚色",
-			"emojiSkinToneMediumDark":   "較深膚色",
-			"emojiSkinToneDark":         "深膚色",
-			"emojiCategoryRecent":       "最近使用",
-			"emojiCategorySmileys":      "笑臉與情感",
-			"emojiCategoryPeople":       "人物與身體",
-			"emojiCategoryAnimals":      "動物與自然",
-			"emojiCategoryFood":         "食物與飲料",
-			"emojiCategoryTravel":       "旅行與地點",
-			"emojiCategoryActivities":   "活動",
-			"emojiCategoryObjects":      "物品",
-			"emojiCategorySymbols":      "符號",
-			"emojiCategoryFlags":        "旗幟",
-		},
-		SortBy: func(column string) string {
-			return "依" + column + "排序"
-		},
-		DiffUnchangedLines: func(n int) string {
-			return i18n.FormatNumber("zh-Hant", float64(n)) + " 行未修改"
-		},
-		CalendarMonth: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "yMMMM"})
-		},
-		CalendarMonthName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "MMM"})
-		},
-		CalendarWeekday: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "EEEEE"})
-		},
-		CalendarWeekdayName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "EEEE"})
-		},
-		CalendarDay: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("zh-Hant"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
-		},
-		FlowLabel: func(nodes int, edges int) string {
-			return i18n.FormatNumber("zh-Hant", float64(nodes)) + " 個節點，" + i18n.FormatNumber("zh-Hant", float64(edges)) + " 條邊"
-		},
-		RatingValue: func(value string, max_ int) string {
-			return value + " 星（滿分 " + i18n.FormatNumber("zh-Hant", float64(max_)) + " 星）"
-		},
-		ListResults: func(n int) string {
-			var b strings.Builder
-			switch {
-			case n == 0:
-				b.WriteString("無結果")
-			default:
-				switch i18n.Cardinal("zh-Hant", float64(n)) {
-				default:
-					b.WriteString(i18n.FormatNumber("zh-Hant", float64(n)))
-					b.WriteString(" 個結果")
-				}
-			}
-			return b.String()
-		},
-	})
 	textviewlocales.Supply("ar", textviewlocales.Translation{
 		Texts: map[string]string{
 			"alertNote":      "ملاحظة",
@@ -5003,15 +4900,6 @@ func init() {
 			"alertImportant": "Quan trọng",
 			"alertWarning":   "Cảnh báo",
 			"alertCaution":   "Thận trọng",
-		},
-	})
-	textviewlocales.Supply("zh-Hant", textviewlocales.Translation{
-		Texts: map[string]string{
-			"alertNote":      "備註",
-			"alertTip":       "提示",
-			"alertImportant": "重要",
-			"alertWarning":   "警告",
-			"alertCaution":   "注意",
 		},
 	})
 	desktoplocales.Supply("ar", desktoplocales.Translation{
@@ -9890,112 +9778,6 @@ func init() {
 			return "cấp " + level
 		},
 	})
-	desktoplocales.Supply("zh-Hant", desktoplocales.Translation{
-		Texts: map[string]string{
-			"edit":                           "編輯",
-			"window":                         "視窗",
-			"about":                          "關於",
-			"hide":                           "隱藏",
-			"hideOthers":                     "隱藏其他",
-			"showAll":                        "全部顯示",
-			"quit":                           "結束",
-			"undo":                           "還原",
-			"redo":                           "重做",
-			"cut":                            "剪下",
-			"copy":                           "複製",
-			"paste":                          "貼上",
-			"delete":                         "刪除",
-			"selectAll":                      "全選",
-			"minimize":                       "最小化",
-			"zoom":                           "縮放",
-			"toggleFullScreen":               "切換全螢幕",
-			"enterFullScreen":                "進入全螢幕",
-			"exitFullScreen":                 "離開全螢幕",
-			"close":                          "關閉",
-			"cancel":                         "取消",
-			"ok":                             "好",
-			"scanCode":                       "掃描條碼",
-			"takePhoto":                      "拍照",
-			"guideDragHint":                  "拖移",
-			"permissionAccessibility":        "輔助使用",
-			"permissionDeviceControl":        "裝置控制與資料存取",
-			"permissionScreenRecording":      "螢幕錄製",
-			"permissionScreenAudioRecording": "螢幕與系統音訊錄製",
-			"permissionInputMonitoring":      "輸入監控",
-			"permissionFullDiskAccess":       "完整磁碟存取權",
-			"permissionAppManagement":        "App 管理",
-			"permissionDeveloperTools":       "開發者工具",
-			"permissionBluetooth":            "藍牙",
-			"permissionMediaLibrary":         "媒體與 Apple Music",
-			"authSessionDone":                "現在可以關閉此頁面並返回應用程式。",
-			"pasteAndMatchStyle":             "貼上並符合樣式",
-			"startSpeaking":                  "開始朗讀",
-			"stopSpeaking":                   "停止朗讀",
-			"bringAllToFront":                "將所有視窗移到最前面",
-			"checkForUpdates":                "檢查更新…",
-			"services":                       "服務",
-			"help":                           "輔助說明",
-			"roleLink":                       "連結",
-			"roleTab":                        "標籤頁",
-			"roleSearchBox":                  "搜尋框",
-			"roleStatus":                     "狀態",
-			"roleMenu":                       "選單",
-			"roleMenuItem":                   "選單項目",
-			"roleDialog":                     "對話框",
-			"roleAlert":                      "提示",
-			"roleTable":                      "表格",
-			"roleGrid":                       "格線",
-			"roleRow":                        "列",
-			"roleColumnHeader":               "欄標題",
-			"roleCell":                       "儲存格",
-			"roleTreeGrid":                   "樹狀格線",
-			"roleRowHeader":                  "列標題",
-			"roleSpinButton":                 "微調按鈕",
-			"roleListBox":                    "列表框",
-			"roleOption":                     "選項",
-			"roleComboBox":                   "組合框",
-			"roleGroup":                      "群組",
-			"roleRegion":                     "區域",
-			"roleNavigation":                 "導覽",
-			"roleTree":                       "樹狀檢視",
-			"roleTreeItem":                   "樹狀項目",
-			"roleToolbar":                    "工具列",
-			"statePartiallyChecked":          "部分選取",
-			"stateExpanded":                  "已展開",
-			"stateCollapsed":                 "已收合",
-			"statePressed":                   "已按下",
-			"stateBusy":                      "忙碌",
-			"spokenSeparator":                "，",
-			"keyEnter":                       "Return",
-			"keyEscape":                      "Esc",
-			"keyTab":                         "Tab",
-			"keyBackspace":                   "退格",
-			"keyDelete":                      "刪除",
-			"keyHome":                        "Home",
-			"keyEnd":                         "End",
-			"keyPageUp":                      "PgUp",
-			"keyPageDown":                    "PgDn",
-			"keySpace":                       "空格",
-		},
-		AboutApp: func(app string) string {
-			return "關於 " + app
-		},
-		HideApp: func(app string) string {
-			return "隱藏 " + app
-		},
-		QuitApp: func(app string) string {
-			return "結束 " + app
-		},
-		GuideDrag: func(app string, permission string) string {
-			return "將 " + app + " 拖到上方列表以允許「" + permission + "」。"
-		},
-		RoleHeadingLevel: func(level string) string {
-			return "第 " + level + " 層標題"
-		},
-		StateLevel: func(level string) string {
-			return "第 " + level + " 層"
-		},
-	})
 	mobilelocales.Supply("ar", mobilelocales.Translation{
 		Texts: map[string]string{
 			"tabBadgeNew":   "جديد",
@@ -10638,20 +10420,6 @@ func init() {
 		},
 		ShareFailed: func(app string) string {
 			return app + " không nhận được nội dung. Hãy thử chia sẻ lại."
-		},
-	})
-	mobilelocales.Supply("zh-Hant", mobilelocales.Translation{
-		Texts: map[string]string{
-			"tabBadgeNew":   "有新內容",
-			"shareTooLarge": "分享的內容太多，請減少數量或縮小項目。",
-			"shareDone":     "完成",
-			"shareCancel":   "取消",
-		},
-		ShareSaved: func(app string) string {
-			return "已儲存。開啟 " + app + " 即可繼續。"
-		},
-		ShareFailed: func(app string) string {
-			return app + " 未收到這些內容，請重新分享。"
 		},
 	})
 	updaterlocales.Supply("ar", updaterlocales.Translation{
@@ -12126,38 +11894,6 @@ func init() {
 			return store + " đã cài đặt ứng dụng này và quản lý các bản cập nhật."
 		},
 	})
-	updaterlocales.Supply("zh-Hant", updaterlocales.Translation{
-		Texts: map[string]string{
-			"update":             "更新",
-			"later":              "稍後",
-			"upToDate":           "已是最新版本",
-			"updateError":        "無法檢查更新",
-			"updateErrorMessage": "檢查更新時發生錯誤，請稍後再試。",
-			"installError":       "無法安裝更新",
-			"openPage":           "開啟網頁",
-			"ok":                 "好",
-			"updateDevelopment":  "這是開發版本，不會自行更新。",
-			"updateChannel":      "此版本由發行管道更新，無法在應用程式內更新。",
-		},
-		UpdateAvailable: func(app string) string {
-			return app + " 有新版本可用"
-		},
-		UpdateAvailableMessage: func(app string, version string, current string) string {
-			return app + " " + version + " 現已推出，目前的版本是 " + current + "。"
-		},
-		UpdateReadyMessage: func(app string) string {
-			return app + " 的新版本已就緒，重新啟動即可使用。"
-		},
-		UpToDateMessage: func(app string, version string) string {
-			return app + " " + version + " 是目前最新的版本。"
-		},
-		InstallErrorMessage: func(app string, version string) string {
-			return app + " " + version + " 下載或安裝失敗，請前往網頁取得。"
-		},
-		UpdateStore: func(store string) string {
-			return "此應用程式由 " + store + " 安裝並負責更新。"
-		},
-	})
 }
 
 // Messages say the messages in one language, their times in the hour
@@ -12166,11 +11902,19 @@ func init() {
 type Messages struct {
 	lang, hc string
 	mark     bool
+	overlay  *i18n.Overlay
 }
 
 // In returns the messages in the catalog's language that suits locale
 // best, as zh-Hant suits zh-TW, else in the source language.
 func In(locale string) Messages { return Messages{lang: Catalog.Match(locale)} }
+
+// In returns the messages in the catalog's language that suits locale
+// best, keeping msgs's surface overrides and hour cycle.
+func (msgs Messages) In(locale string) Messages {
+	msgs.lang = Catalog.MatchOverlay(msgs.overlay, locale)
+	return msgs
+}
 
 // For returns the messages in the language the app shows under cx
 // (i18n.Language), their times as the user reads them; a binding that
@@ -12178,9 +11922,12 @@ func In(locale string) Messages { return Messages{lang: Catalog.Match(locale)} }
 //
 //go:noinline
 func For(cx *core.Scope) Messages {
-	msgs := In(i18n.Language(cx))
-	msgs.hc = cx.Env().LocaleSettings().HourCycle
-	return msgs
+	overlay := Catalog.Overlay(cx)
+	return Messages{
+		lang:    Catalog.MatchFor(cx, i18n.Language(cx)),
+		hc:      cx.Env().LocaleSettings().HourCycle,
+		overlay: overlay,
+	}
 }
 
 // Parameters names the parameters of each message that has some, by
@@ -13737,12 +13484,28 @@ func (msgs Messages) text(i int) string {
 	}
 	st := suppliedTexts.Load()
 	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
-		if st != nil {
-			if t := (*st)[lang]; t != nil && t[i] != "" {
-				return t[i]
+		if lang != "" {
+			if msgs.overlay != nil {
+				if s, ok := msgs.overlay.Text(lang, keyOfText[i]); ok {
+					return s
+				}
 			}
-		}
-		if lang == "" {
+			if st != nil {
+				if t := (*st)[lang]; t != nil && t[i] != "" {
+					return t[i]
+				}
+			}
+		} else {
+			if msgs.overlay != nil {
+				if s, ok := msgs.overlay.Text(Source, keyOfText[i]); ok {
+					return s
+				}
+			}
+			if st != nil {
+				if t := (*st)[Source]; t != nil && t[i] != "" {
+					return t[i]
+				}
+			}
 			return textsEn.At(i)
 		}
 		if t := texts(lang); t != nil {
@@ -13758,7 +13521,18 @@ func (msgs Messages) text(i int) string {
 //
 //go:noinline
 func textFor(cx *core.Scope, i int) string {
-	return In(i18n.Language(cx)).text(i)
+	overlay := Catalog.Overlay(cx)
+	return Messages{lang: Catalog.MatchFor(cx, i18n.Language(cx)), overlay: overlay}.text(i)
+}
+
+// Register the catalog's message schema for runtime partial merges.
+func init() {
+	Catalog.Define(keyOfText[:],
+		i18n.MessageSpec{Key: "saveChanges", Params: []i18n.Param{{Name: "name", Kind: i18n.ParamString}}},
+		i18n.MessageSpec{Key: "hits", Params: []i18n.Param{{Name: "n", Kind: i18n.ParamInt}}},
+		i18n.MessageSpec{Key: "characters", Params: []i18n.Param{{Name: "n", Kind: i18n.ParamInt}}},
+		i18n.MessageSpec{Key: "cliStats", Params: []i18n.Param{{Name: "lines", Kind: i18n.ParamString}, {Name: "chars", Kind: i18n.ParamString}, {Name: "heads", Kind: i18n.ParamString}}},
+	)
 }
 
 // Supply adds the messages t has in lang to the catalog, over its own.
@@ -13891,9 +13665,27 @@ func (msgs Messages) SaveChanges(name string) string {
 	}
 	s := supplied.Load()
 	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
-		if s != nil {
-			if f := (*s)[lang].SaveChanges; f != nil {
-				return f(name)
+		if lang != "" {
+			if msgs.overlay != nil {
+				if t, ok := msgs.overlay.Format(lang, msgs.hc, "saveChanges", name); ok {
+					return t
+				}
+			}
+			if s != nil {
+				if f := (*s)[lang].SaveChanges; f != nil {
+					return f(name)
+				}
+			}
+		} else {
+			if msgs.overlay != nil {
+				if t, ok := msgs.overlay.Format(Source, msgs.hc, "saveChanges", name); ok {
+					return t
+				}
+			}
+			if s != nil {
+				if f := (*s)[Source].SaveChanges; f != nil {
+					return f(name)
+				}
 			}
 		}
 		switch lang {
@@ -14068,9 +13860,27 @@ func (msgs Messages) Hits(n int) string {
 	}
 	s := supplied.Load()
 	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
-		if s != nil {
-			if f := (*s)[lang].Hits; f != nil {
-				return f(n)
+		if lang != "" {
+			if msgs.overlay != nil {
+				if t, ok := msgs.overlay.Format(lang, msgs.hc, "hits", n); ok {
+					return t
+				}
+			}
+			if s != nil {
+				if f := (*s)[lang].Hits; f != nil {
+					return f(n)
+				}
+			}
+		} else {
+			if msgs.overlay != nil {
+				if t, ok := msgs.overlay.Format(Source, msgs.hc, "hits", n); ok {
+					return t
+				}
+			}
+			if s != nil {
+				if f := (*s)[Source].Hits; f != nil {
+					return f(n)
+				}
 			}
 		}
 		switch lang {
@@ -14665,9 +14475,27 @@ func (msgs Messages) Characters(n int) string {
 	}
 	s := supplied.Load()
 	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
-		if s != nil {
-			if f := (*s)[lang].Characters; f != nil {
-				return f(n)
+		if lang != "" {
+			if msgs.overlay != nil {
+				if t, ok := msgs.overlay.Format(lang, msgs.hc, "characters", n); ok {
+					return t
+				}
+			}
+			if s != nil {
+				if f := (*s)[lang].Characters; f != nil {
+					return f(n)
+				}
+			}
+		} else {
+			if msgs.overlay != nil {
+				if t, ok := msgs.overlay.Format(Source, msgs.hc, "characters", n); ok {
+					return t
+				}
+			}
+			if s != nil {
+				if f := (*s)[Source].Characters; f != nil {
+					return f(n)
+				}
 			}
 		}
 		switch lang {
@@ -15460,9 +15288,27 @@ func (msgs Messages) CliStats(lines string, chars string, heads string) string {
 	}
 	s := supplied.Load()
 	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
-		if s != nil {
-			if f := (*s)[lang].CliStats; f != nil {
-				return f(lines, chars, heads)
+		if lang != "" {
+			if msgs.overlay != nil {
+				if t, ok := msgs.overlay.Format(lang, msgs.hc, "cliStats", lines, chars, heads); ok {
+					return t
+				}
+			}
+			if s != nil {
+				if f := (*s)[lang].CliStats; f != nil {
+					return f(lines, chars, heads)
+				}
+			}
+		} else {
+			if msgs.overlay != nil {
+				if t, ok := msgs.overlay.Format(Source, msgs.hc, "cliStats", lines, chars, heads); ok {
+					return t
+				}
+			}
+			if s != nil {
+				if f := (*s)[Source].CliStats; f != nil {
+					return f(lines, chars, heads)
+				}
 			}
 		}
 		switch lang {
