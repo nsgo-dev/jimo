@@ -2,6 +2,8 @@ name: Website
 
 on:
   pull_request:
+    # A draft starts no job: its skipped checks count as passed, and marking it ready for review starts them. Converting it back to a draft cancels a run in progress.
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     branches: [main]
     paths:
       - '.github/workflows/pages.yml'
@@ -27,7 +29,7 @@ concurrency:
 jobs:
   build:
     if: >-
-      github.event_name == 'pull_request' ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
       (github.repository == 'nsgo-dev/jimo' && github.ref == 'refs/heads/main' && (
         github.event_name == 'workflow_dispatch' ||
         github.event.workflow_run.event == 'push' ||
