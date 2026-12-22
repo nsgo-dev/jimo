@@ -91,6 +91,10 @@ nsgo build -target macos_universal -output "$PWD/dist" ./apps/desktop
 
 修改代码前先读 [ARCHITECTURE.md](../../ARCHITECTURE.md)，协作方式见 [AGENTS.md](../../AGENTS.md)。发布流程见[发布与更新](../../docs/architecture/releases.md)。
 
+## 赞助
+
+<a href="https://blacksmith.sh"><img src="../../.github/sponsors/blacksmith-powered-wob.png" alt="CI powered by Blacksmith" width="300"></a>
+
 ## 许可证
 
 本存储库尚未为即墨本身提供许可证文件。随附的第三方组件保留各自的许可证：[Open Sans](../../apps/desktop/assets/fonts/OFL.txt) 采用 SIL Open Font License，[KaTeX](../../apps/desktop/assets/renderer/katex.LICENSE) 和 [Mermaid](../../apps/desktop/assets/renderer/mermaid.LICENSE) 采用 MIT 许可证，另见 [Mermaid 的声明](../../apps/desktop/assets/renderer/mermaid.NOTICES)。

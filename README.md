@@ -91,6 +91,10 @@ The website needs Node.js 26 and pnpm 12.3.4. Run `pnpm install --frozen-lockfil
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md) before changing code and [AGENTS.md](AGENTS.md) for how we work. Releases are described in [Releases and updates](docs/architecture/releases.md).
 
+## Sponsors
+
+<a href="https://blacksmith.sh"><img src=".github/sponsors/blacksmith-powered-wob.png" alt="CI powered by Blacksmith" width="300"></a>
+
 ## License
 
 This repository does not yet include a license file for Jimo itself. Bundled third-party components keep their own licenses: [Open Sans](apps/desktop/assets/fonts/OFL.txt) under the SIL Open Font License, and [KaTeX](apps/desktop/assets/renderer/katex.LICENSE) and [Mermaid](apps/desktop/assets/renderer/mermaid.LICENSE) under MIT with [Mermaid's notices](apps/desktop/assets/renderer/mermaid.NOTICES).
