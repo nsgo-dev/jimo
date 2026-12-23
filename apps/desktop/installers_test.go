@@ -79,6 +79,9 @@ func TestInstallerBusyArabicWindow(t *testing.T) {
 }
 
 func TestInstallerActivation(t *testing.T) {
+	if nsgotest.Target() != "" {
+		t.Skip("simulates app activation")
+	}
 	var mounted atomic.Bool
 	var checks atomic.Int32
 	a := installerFixture(t, "en", 800, &installerActions{
