@@ -14,6 +14,9 @@ import (
 func TestMain(m *testing.M) { nsgotest.Main(m) }
 
 func TestPhoneWorkspace(t *testing.T) {
+	if nsgotest.Target() != "" {
+		t.Skip("simulates phone environments")
+	}
 	for _, platform := range []core.OS{core.OSIOS, core.OSAndroid} {
 		t.Run(string(platform), func(t *testing.T) {
 			app := nsgotest.Start(t, root, nsgotest.Size(390, 844), nsgotest.Environment(core.Environment{

@@ -168,6 +168,9 @@ func TestUpdateOffline(t *testing.T) {
 }
 
 func TestUpdateNativeOwner(t *testing.T) {
+	if nsgotest.Target() != "" {
+		t.Skip("simulates an updater")
+	}
 	var n atomic.Int32
 	a := updateFixture(t, "en", launchRequest{}, func(context.Context) (release, error) { n.Add(1); return newer, nil },
 		nsgotest.UpdaterState(core.UpdaterState{Managed: core.UpdaterSelf, NativePreferences: true, AutomaticChecks: true}))

@@ -110,7 +110,13 @@ func TestLanguageSwitch(t *testing.T) {
 	app := nsgotest.Start(t, root, nsgotest.Size(800, 480), nsgotest.Locale("en-US"))
 	app.Press("id:new")
 	app.Type("role:textbox", "draft")
-	for _, tag := range append(locales.Catalog.Languages(), "") {
+	tags := locales.Catalog.Languages()
+	if nsgotest.Target() != "" {
+		// Every language takes seconds in a real window. Keep one per script and
+		// layout direction within the native time limit.
+		tags = []string{"de", "zh-Hans", "ja", "ar", "hi", "th"}
+	}
+	for _, tag := range append(tags, "") {
 		app.Press("id:language")
 		app.WaitFor("id:language-results", time.Second)
 		if tag != "" {
