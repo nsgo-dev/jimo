@@ -339,7 +339,7 @@ func (w *workspace) compareDialog() core.Node {
 						{Value: 2, Label: m.PreviousVersion() + " → " + m.DiskVersion()},
 					}, Value: w.review.perspective.Get, OnChange: w.review.perspective.Set},
 					ui.Button{Text: m.SaveAs(), Variant: ui.ButtonSecondary, OnPress: func() { close(); w.saveAs() }},
-					ui.Button{Text: m.Reload(), Variant: ui.ButtonSecondary, OnPress: func() { close(); w.guard(func() { w.open(w.file.path) }) }},
+					ui.Button{Text: m.Reload(), Variant: ui.ButtonSecondary, OnPress: func() { close(); w.reload() }},
 				}}
 			}},
 			ui.Button{TestID: "apply-review", Text: m.Apply(), Disabled: func() bool {

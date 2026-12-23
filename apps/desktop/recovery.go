@@ -343,6 +343,16 @@ func (w *workspace) rememberFile() {
 	}
 }
 
+// A renamed file keeps its place in the list under the new name.
+func (w *workspace) replaceRecent(from string) {
+	paths := slices.DeleteFunc(w.recentPaths(), func(p string) bool { return p == from })
+	data, _ := json.Marshal(paths)
+	if err := w.cx.Storage().SetItem(recentKey, string(data)); err != nil {
+		w.message(err.Error())
+	}
+	w.rememberFile()
+}
+
 func (w *workspace) recentMenu() core.Node {
 	m := w.msg()
 	return ui.Submenu{Text: m.RecentFiles(), TestID: "recent-menu", Children: []core.Node{

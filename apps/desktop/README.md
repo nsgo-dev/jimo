@@ -53,8 +53,20 @@ Select text in a text file, LaTeX source, DOCX or a PDF and press ⌘⇧E. A sel
 
 The native readers accept PDFs up to 256 MiB and other files up to 64 MiB. DOCX has additional limits on expanded data, XML complexity and extracted text. The app reads one file at a time. It checks disk changes before writing and uses a temporary sibling for replacement. A different program can still change a target between a successful check and the final rename.
 
+### File actions
+
+The File menu and the toolbar menu act on the current file. They stay unavailable until a draft has been saved.
+
+- **Show in Finder** selects the file in its folder. **Copy file path** copies the full path, for example to hand a file to a local assistant.
+- **Rename…** changes the name within the same folder and keeps the extension if you leave it out. Unsaved edits, undo history and clips stay with the file. Jimo refuses a name that is in use or that your clips still cite. Links from other documents to the old name are not updated.
+- **Load disk version** rereads the file and returns to the same place. It asks before discarding unsaved edits.
+- **Share…** opens the system share sheet with the saved file. Jimo asks to save first if you have unsaved edits. What happens next depends on the app you choose.
+
+If you rename or move an open file in Finder, Jimo does not follow it. Open it again from its new location, or use **Save As** to keep unsaved edits.
+
 ## Read and review
 
+- Press ⌘= and ⌘- to change the text size and ⌘0 to reset it. Jimo remembers the size for all text documents. Exported files keep their own type size. In a PDF the same keys zoom the page and ⌘0 fits its width.
 - Use the outline to jump between headings. Command-click a heading link or a relative Markdown link and press ⌘[ to return. ⌘⇧R opens a read-only view with internal links. ⌘⌥T toggles typewriter scrolling.
 - Press ⌘/ to switch between the rendered document and Markdown source. Jimo carries a text selection to the same occurrence, including its direction. When you select a link label in source, switch back and press ⌘⇧C, the copy contains only the original selection. Moving the selection or editing the text ends this behavior.
 - If the selection cannot be carried over safely, Jimo stays in the current view. Click to place a single caret and try again. Examples include selecting only a hidden link destination, selecting across just one edge of a link in the rendered view, or using multiple cursors. A caret inside hidden syntax can fall back to the start of its block.

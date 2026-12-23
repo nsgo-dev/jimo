@@ -330,7 +330,7 @@ func (w *workspace) watchFile() {
 				h, e := fileDigest(path, format.provider().limit)
 				w.cx.Post(func() {
 					defer again()
-					if id != w.origin || busy() {
+					if id != w.origin || path != w.file.path || busy() {
 						return
 					}
 					seen = info

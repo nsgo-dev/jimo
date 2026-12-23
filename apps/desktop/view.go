@@ -7,7 +7,6 @@ import (
 	"github.com/nsgo-dev/nsgo/base/editor"
 	rich "github.com/nsgo-dev/nsgo/base/richeditor"
 	"github.com/nsgo-dev/nsgo/core"
-	"github.com/nsgo-dev/nsgo/desktop"
 	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/ui"
 	codeview "github.com/nsgo-dev/nsgo/ui/editor"
@@ -105,7 +104,7 @@ func (w *workspace) view() core.Node {
 			core.View{Ref: &w.editorArea, OnFocusIn: func() { w.editing.Set(true) }, OnFocusOut: func() { w.editing.Set(false) }, Style: fill.Merge(core.Style{AlignItems: core.AlignCenter}), Children: []core.Node{core.Dynamic(w.canvas)}},
 		}},
 		phoneBar(w.cx, 34, w.status()),
-		w.passwordDialog(), w.lineDialog(), w.linkDialog(),
+		w.passwordDialog(), w.lineDialog(), w.renameDialog(), w.linkDialog(),
 		w.linkRepairDialog(), w.readerDialog(), w.pdfDialog(), w.clipsDialog(), w.sectionDialog(), w.compareDialog(), w.languageDialog(),
 	}}
 }
@@ -123,6 +122,7 @@ func (w *workspace) toolbar(cx *core.Scope) core.Node {
 		ui.MenuItem{Text: w.msg().ExportPdf(), Icon: lucide.FileDown, Shortcut: "mod+p", OnSelect: w.action(cmdPDF)},
 		ui.MenuItem{Text: w.msg().ExportHtml(), Icon: lucide.FileDown, OnSelect: w.action("markdown.html")},
 		ui.MenuSeparator{},
+		w.fileActions(),
 		ui.Submenu{Text: m.Compare(), TestID: "compare-menu", Icon: lucide.GitCompare, Children: []core.Node{
 			ui.MenuItem{Text: m.CompareFile(), TestID: "compare-file", OnSelect: w.action("markdown.compare")},
 			ui.MenuItem{Text: m.CompareClipboard(), TestID: "compare-clipboard", OnSelect: func() { w.clipboardReview(false) }},
@@ -285,7 +285,7 @@ func (w *workspace) canvas(cx *core.Scope) core.Node {
 		if w.file.format != mdFormat {
 			return w.literalEditor(panel)
 		}
-		return codeview.Editor{OnContextMenu: w.editorContext, Ref: &w.code, TestID: "source", Label: w.msg().SourceLabel(), DefaultValue: w.raw, OnSelectionChange: func([]editor.Selection) { w.centerCaret() }, Language: "markdown", SoftWrap: true, Style: panel.Merge(core.Style{LayoutDirection: core.DirectionLTR, WritingDirection: core.WritingLTR}),
+		return codeview.Editor{OnContextMenu: w.editorContext, Ref: &w.code, TestID: "source", Label: w.msg().SourceLabel(), DefaultValue: w.raw, OnSelectionChange: func([]editor.Selection) { w.centerCaret() }, Language: "markdown", SoftWrap: true, FontSize: w.scaled(ui.TypeCode.FontSize), LineHeight: w.scaled(ui.TypeCode.LineHeight), Style: panel.Merge(core.Style{LayoutDirection: core.DirectionLTR, WritingDirection: core.WritingLTR}),
 			OnChange: w.sourceChanged,
 			Search:   func() editor.Search { return editor.Search{Query: w.query.Get()} }, OnSearchChange: w.result.Set, OnFindWithSelection: w.query.Set}
 	}
@@ -294,7 +294,7 @@ func (w *workspace) canvas(cx *core.Scope) core.Node {
 	panel.WritingDirection = core.WritingAuto
 	panel.LayoutDirection = core.DirectionLTR
 	return richview.View{Editor: w.rich.Session, Ref: &w.richRef, BubbleMenu: w.selectionActions, BubbleMenuOffset: 6, Label: w.msg().Body(), TestID: "writing", Placeholder: w.msg().Placeholder(), Style: panel, StylesFunc: func() rich.Styles {
-		style := writingStyles()
+		style := scaleStyles(writingStyles(), w.scaled)
 		if phoneLayout(cx) {
 			style.Content.Padding = core.Edges{Top: 20, Left: 20, Right: 20, Bottom: 64}
 		}
@@ -369,7 +369,7 @@ func (w *workspace) status() core.Node {
 				button.Selected = w.focus.Get
 				return button
 			}},
-			core.Text{Style: caption.Merge(core.Style{MaxWidth: core.Pt(220)}), MaxLines: 1, ContentFunc: func() string {
+			core.Text{Ref: &w.nameRef, Style: caption.Merge(core.Style{MaxWidth: core.Pt(220)}), MaxLines: 1, ContentFunc: func() string {
 				w.content.Get()
 				name := w.name()
 				if w.dirty() {
@@ -386,11 +386,7 @@ func (w *workspace) status() core.Node {
 			core.Show{When: func() bool { return w.exportPath.Get() != "" && !w.printing.Get() }, Then: func(*core.Scope) core.Node {
 				return icon("show-export", w.msg().ShowInFinder(), "", lucide.FolderOpen, func() {
 					if path := w.exportPath.GetUntracked(); path != "" {
-						desktop.RevealFile(w.cx, path, func(err error) {
-							if err != nil {
-								w.report(err)
-							}
-						})
+						w.reveal(path)
 					}
 				})
 			}},

@@ -26,6 +26,8 @@ Jimo is one Go binary that is both a native NSGo editor and a command-line tool,
 - Clip review edits a separate copy. It never changes the manuscript, notes or collected excerpts.
 - PDF export, math and diagrams run in a local Chrome or Chromium with a temporary profile and restricted network. The exporter rejects remote images, raw HTML and unsupported destinations, and inspects the printed PDF before writing.
 - Writes check the file on disk first and replace it through a temporary sibling.
+- Clips, navigation history and recent files refer to documents by path. A rename updates them together, never replaces an existing file, and refuses a path that other clips cite.
+- Sharing hands the saved file to the system's share sheet on an explicit command. Jimo itself never transmits documents.
 - Format providers are trusted Go code shipped with the app. There is no plug-in loader or compiler service.
 
 ## Core flows
