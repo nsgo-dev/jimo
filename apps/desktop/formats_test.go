@@ -235,6 +235,9 @@ func TestLiteralDelivery(t *testing.T) {
 }
 
 func TestFormatAssociations(t *testing.T) {
+	if nsgotest.Target() != "" {
+		t.Skip("reads the source tree")
+	}
 	cfg, err := project.Load(".")
 	if err != nil {
 		t.Fatal(err)

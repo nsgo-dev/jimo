@@ -60,6 +60,9 @@ func imageFixture(t *testing.T) (document, string) {
 }
 
 func TestPrintReplacement(t *testing.T) {
+	if nsgotest.Target() != "" {
+		t.Skip("reads the source tree")
+	}
 	d, img := imageFixture(t)
 	_, err := printDocument("Test", d.path, d.original)
 	p, ok := err.(*printProblem)
