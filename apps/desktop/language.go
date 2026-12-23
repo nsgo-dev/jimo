@@ -28,6 +28,11 @@ func (w *workspace) setLanguage(lang string) {
 		w.load(document{original: welcome(w.msg())}, true)
 	}
 	w.message("")
+	for _, o := range w.desk.windows {
+		if o != w && o.untouched() && o.sample {
+			o.load(document{original: welcome(o.msg())}, true)
+		}
+	}
 }
 
 func savedLanguage(tag string) string {

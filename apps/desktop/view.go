@@ -101,7 +101,12 @@ func (w *workspace) view() core.Node {
 				return !w.clips.visible.Get() && w.sidebar.Get() && !w.focus.Get() && (w.file.format == docx || w.file.format == pdfFormat)
 			}, Then: func(*core.Scope) core.Node { return core.Dynamic(w.documentOutline) }},
 			core.Show{When: func() bool { return w.clips.visible.Get() && !w.focus.Get() }, Then: w.clipsPane},
-			core.View{Ref: &w.editorArea, OnFocusIn: func() { w.editing.Set(true) }, OnFocusOut: func() { w.editing.Set(false) }, Style: fill.Merge(core.Style{AlignItems: core.AlignCenter}), Children: []core.Node{core.Dynamic(w.canvas)}},
+			core.View{Ref: &w.editorArea, OnFocusIn: func() {
+				w.editing.Set(true)
+				if !w.desk.oneMenu() {
+					w.desk.touch(w)
+				}
+			}, OnFocusOut: func() { w.editing.Set(false) }, Style: fill.Merge(core.Style{AlignItems: core.AlignCenter}), Children: []core.Node{core.Dynamic(w.canvas)}},
 		}},
 		phoneBar(w.cx, 34, w.status()),
 		w.passwordDialog(), w.lineDialog(), w.renameDialog(), w.linkDialog(),

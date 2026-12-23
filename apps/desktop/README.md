@@ -32,7 +32,7 @@ The shortcut recognizes the standard universal DMG name and layout. It checks th
 
 ## Document formats
 
-Use **File → Open** or drop a file onto the window. When several documents arrive together the remaining filenames stay in a queue. Open or dismiss each one in turn. The Clips notebook stays with the window.
+Use **File → Open** or drop a file onto the window. When you choose or drop several documents at once, the remaining filenames stay in a queue. Open or dismiss each one in turn. The Clips notebook stays with the window.
 
 | Format | What you can do | What Save does |
 | --- | --- | --- |
@@ -52,6 +52,14 @@ The Word content view shows document order and an outline. Look at the coverage 
 Select text in a text file, LaTeX source, DOCX or a PDF and press ⌘⇧E. A selection spanning PDF pages copies as one passage. Adding it to Clips creates one excerpt per page so each source opens at the right location. Literal selections are fenced in the outgoing Markdown so their links and formatting remain examples. The source location and file version stay local. Read-only originals contribute only selected content and metadata to recovery. Restoring a checkpoint creates an unbound draft. Review an excerpt again when its source changes.
 
 The native readers accept PDFs up to 256 MiB and other files up to 64 MiB. DOCX has additional limits on expanded data, XML complexity and extracted text. The app reads one file at a time. It checks disk changes before writing and uses a temporary sibling for replacement. A different program can still change a target between a successful check and the final rename.
+
+### Windows
+
+Press ⇧⌘N for a blank draft in a new window. Files you open from Finder or with `jimo open` get their own window, so they never replace what you are writing. A window with only the welcome page or an empty draft is used first. If you open more than eight files at once, the rest wait in the last window.
+
+A file is open in one window at a time. Opening it again, or following a link or a clip to it, brings that window forward. Each window has its own clips, undo history and text size.
+
+Quitting asks about each window with unsaved work or pending notes, one after another. Cancel at any point to keep Jimo running. Windows you have already answered for stay closed.
 
 ### File actions
 
