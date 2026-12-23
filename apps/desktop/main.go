@@ -61,7 +61,10 @@ type workspace struct {
 	generation                        uint64
 	pages                             *pageReader
 	thumbnailRevision, mountBinding   *core.Signal[int]
-	goLine, wrap                      *core.Signal[bool]
+	goLine, wrap, renaming            *core.Signal[bool]
+	newName, nameError                *core.Signal[string]
+	textScale                         *core.Signal[int]
+	nameRef, nameInput                core.Ref
 	job                               uint64
 	stopProof                         context.CancelFunc
 	pageJob                           uint64
@@ -126,6 +129,10 @@ func editorSession(cx *core.Scope, req launchRequest, dir string, lookup release
 	w.mountBinding = core.NewSignal(cx, 0)
 	w.thumbnailRevision = core.NewSignal(cx, 0)
 	w.goLine = core.NewSignal(cx, false)
+	w.renaming = core.NewSignal(cx, false)
+	w.newName = core.NewSignal(cx, "")
+	w.nameError = core.NewSignal(cx, "")
+	w.textScale = core.NewSignal(cx, w.savedTextScale())
 	w.wrap = core.NewSignal(cx, true)
 	w.changed = core.NewSignal(cx, false)
 	w.missing = core.NewSignal[*missingLink](cx, nil)

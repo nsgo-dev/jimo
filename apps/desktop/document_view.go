@@ -67,7 +67,7 @@ func (w *workspace) literalEditor(panel core.Style) core.Node {
 	readOnly := !w.file.format.writable()
 	field := codeview.Editor{OnContextMenu: w.editorContext, Ref: &w.code, TestID: "source", Label: w.formatName(), DefaultValue: w.raw,
 		Language: w.file.format.language(), SoftWrap: w.wrap.GetUntracked() || readOnly, ReadOnly: readOnly, NoFolding: true, NoLineNumbers: readOnly,
-		FontSize: 15, LineHeight: 24, Style: panel, OnSelectionChange: func([]editor.Selection) { bump(w.revision) }, OnChange: w.sourceChanged,
+		FontSize: w.scaled(15), LineHeight: w.scaled(24), Style: panel, OnSelectionChange: func([]editor.Selection) { bump(w.revision) }, OnChange: w.sourceChanged,
 		Search: func() editor.Search { return editor.Search{Query: w.query.Get()} }, OnSearchChange: w.result.Set, OnFindWithSelection: w.query.Set}
 	if w.file.word == nil {
 		return field
@@ -123,7 +123,7 @@ func (w *workspace) documentToolbar(cx *core.Scope) core.Node {
 		}
 		nodes = append(nodes, search)
 	}
-	menu = append(menu, ui.MenuItem{Text: m.ReturnBack(), Shortcut: "mod+[", OnSelect: w.action("view.back")}, w.focusMenuItem())
+	menu = append(menu, ui.MenuSeparator{}, w.fileActions(), ui.MenuItem{Text: m.ReturnBack(), Shortcut: "mod+[", OnSelect: w.action("view.back")}, w.focusMenuItem())
 	nodes = append(nodes, w.focusButton(), w.toolbarMenu(cx, ui.Menu{Align: core.AlignEnd, TestID: "file-menu", Label: m.File(), Trigger: ui.Button{Variant: ui.ButtonGhost, Icon: lucide.Ellipsis, Label: m.File()}, Children: menu}))
 	return core.View{Style: row.Merge(core.Style{Height: core.Pt(50), Padding: core.Symmetric(0, 14), Borders: core.Edges{Bottom: 1}, BorderColor: line, FlexShrink: core.NoShrink}), Children: nodes}
 }
@@ -192,7 +192,7 @@ func (w *workspace) importWord() {
 }
 func (w *workspace) reloadBar(*core.Scope) core.Node {
 	return core.View{Style: row.Merge(core.Style{Padding: core.Symmetric(4, 16), Background: lavender}), Children: []core.Node{
-		core.Text{Content: w.msg().ExternalChange(), Style: caption}, space(), ui.Button{TestID: "reload-document", Text: w.msg().Reload(), OnPress: func() { w.guard(func() { w.open(w.file.path) }) }}, ui.Button{Text: w.msg().Close(), Variant: ui.ButtonGhost, OnPress: func() { w.changed.Set(false) }}}}
+		core.Text{Content: w.msg().ExternalChange(), Style: caption}, space(), ui.Button{TestID: "reload-document", Text: w.msg().Reload(), OnPress: w.reload}, ui.Button{Text: w.msg().Close(), Variant: ui.ButtonGhost, OnPress: func() { w.changed.Set(false) }}}}
 }
 
 func (w *workspace) lossSummary(keys []string) string {

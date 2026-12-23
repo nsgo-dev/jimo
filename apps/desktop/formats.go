@@ -40,12 +40,12 @@ type provider struct {
 
 var formats = []provider{
 	{mdFormat, []string{".md", ".markdown", ".mdown"}, 64 << 20, decodeText, document.encode, []commandID{
-		cmdCopy, cmdPDF, "markdown.html", "markdown.link", "markdown.section", "markdown.code", "markdown.compare", "markdown.read", "markdown.source", "markdown.typewriter", "markdown.clipSection", "view.outline",
+		cmdCopy, cmdPDF, "markdown.html", "markdown.link", "markdown.section", "markdown.code", "markdown.compare", "markdown.read", "markdown.source", "markdown.typewriter", "markdown.clipSection", "view.outline", cmdZoomIn, cmdZoomOut, cmdFit,
 	}},
-	{plain, []string{".txt"}, 64 << 20, decodeText, document.encode, []commandID{cmdWrap, cmdLine}},
-	{latex, []string{".tex", ".ltx"}, 64 << 20, decodeText, document.encode, []commandID{cmdWrap, cmdLine}},
+	{plain, []string{".txt"}, 64 << 20, decodeText, document.encode, []commandID{cmdWrap, cmdLine, cmdZoomIn, cmdZoomOut, cmdFit}},
+	{latex, []string{".tex", ".ltx"}, 64 << 20, decodeText, document.encode, []commandID{cmdWrap, cmdLine, cmdZoomIn, cmdZoomOut, cmdFit}},
 	{pdfFormat, []string{".pdf"}, pages.MaxFileSize, decodePDF, nil, []commandID{cmdPageBack, cmdPageNext, cmdFit, cmdZoomIn, cmdZoomOut, "view.outline"}},
-	{docx, []string{".docx"}, 64 << 20, decodeWord, nil, []commandID{cmdPreview, cmdImport, "view.outline"}},
+	{docx, []string{".docx"}, 64 << 20, decodeWord, nil, []commandID{cmdPreview, cmdImport, "view.outline", cmdZoomIn, cmdZoomOut, cmdFit}},
 	{legacyWord, []string{".doc"}, 64 << 20, decodeLegacy, nil, []commandID{cmdPreview}},
 }
 

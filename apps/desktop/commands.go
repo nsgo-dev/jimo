@@ -28,6 +28,11 @@ const (
 	cmdFit      commandID = "pdf.fit"
 	cmdZoomIn   commandID = "pdf.zoomIn"
 	cmdZoomOut  commandID = "pdf.zoomOut"
+	cmdReveal   commandID = "document.reveal"
+	cmdCopyPath commandID = "document.copyPath"
+	cmdRename   commandID = "document.rename"
+	cmdReload   commandID = "document.reload"
+	cmdShare    commandID = "document.share"
 )
 
 type menuGroup uint8
@@ -48,6 +53,10 @@ type command struct {
 
 func (w *workspace) commands() []command {
 	m := w.msg()
+	fit := m.ActualSize()
+	if w.file.format == pdfFormat {
+		fit = m.ZoomIn()
+	}
 	return []command{
 		{"document.new", fileGroup, "mod+n", m.NewFile() + " · Markdown", w.newFile},
 		{cmdNewText, fileGroup, "", m.NewFile() + " · " + m.PlainText(), func() { w.newDraft(plain) }},
@@ -56,6 +65,11 @@ func (w *workspace) commands() []command {
 		{"document.paste", fileGroup, "", m.PasteDocument(), w.pasteDocument},
 		{cmdSave, fileGroup, "mod+s", m.Save(), func() { w.write(false, nil) }},
 		{cmdSaveAs, fileGroup, "mod+shift+s", m.SaveAs(), func() { w.write(true, nil) }},
+		{cmdReveal, fileGroup, "", m.ShowInFinder(), func() { w.reveal(w.file.path) }},
+		{cmdCopyPath, fileGroup, "", m.CopyPath(), w.copyPath},
+		{cmdRename, fileGroup, "", m.Rename(), w.startRename},
+		{cmdReload, fileGroup, "", m.Reload(), w.reload},
+		{cmdShare, fileGroup, "", m.Share(), w.share},
 		{cmdImport, fileGroup, "", m.ImportMarkdown(), w.importWord},
 		{cmdPreview, fileGroup, "", m.SystemPreview(), w.systemPreview},
 		{cmdPDF, fileGroup, "mod+p", m.ExportPdf(), w.previewPDF},
@@ -85,9 +99,9 @@ func (w *workspace) commands() []command {
 		{cmdLine, viewGroup, "mod+l", m.GoLine(), func() { w.goLine.Set(true) }},
 		{cmdPageBack, viewGroup, "", m.PreviousPage(), func() { w.pages.turn(-1) }},
 		{cmdPageNext, viewGroup, "", m.NextPage(), func() { w.pages.turn(1) }},
-		{cmdZoomOut, viewGroup, "", m.PageSmaller(), func() { w.pages.zoom(-1) }},
-		{cmdFit, viewGroup, "", m.ZoomIn(), func() { w.pages.fit() }},
-		{cmdZoomIn, viewGroup, "", m.PageLarger(), func() { w.pages.zoom(1) }},
+		{cmdZoomOut, viewGroup, "mod+-", m.PageSmaller(), func() { w.zoom(-1) }},
+		{cmdFit, viewGroup, "mod+0", fit, func() { w.zoom(0) }},
+		{cmdZoomIn, viewGroup, "mod+=", m.PageLarger(), func() { w.zoom(1) }},
 		{"clips.show", clipGroup, "", m.Clips(), w.showClips},
 		{cmdClip, clipGroup, "mod+shift+e", m.AddClip(), func() { w.addClip(currentClip) }},
 		{"markdown.clipSection", clipGroup, "", m.SectionClip(), func() { w.addClip(wholeSection) }},
@@ -120,7 +134,7 @@ type foreground struct {
 
 func (w *workspace) front() foreground {
 	return foreground{w.origin, w.preview.GetUntracked(), w.clips.reviewing.GetUntracked(),
-		w.reader.GetUntracked() != "" || w.comparing.GetUntracked() || w.linking.GetUntracked() || w.clips.updating.GetUntracked() != nil || w.choosingLanguage.GetUntracked() || w.missing.GetUntracked() != nil || w.goLine.GetUntracked() || w.unlock.GetUntracked() != nil}
+		w.reader.GetUntracked() != "" || w.comparing.GetUntracked() || w.linking.GetUntracked() || w.clips.updating.GetUntracked() != nil || w.choosingLanguage.GetUntracked() || w.missing.GetUntracked() != nil || w.goLine.GetUntracked() || w.renaming.GetUntracked() || w.unlock.GetUntracked() != nil}
 }
 func (w *workspace) canFind() bool {
 	return w.file.format != legacyWord && (w.pages == nil || w.pages.canCopy())
@@ -129,8 +143,10 @@ func (w *workspace) canFind() bool {
 // Everything except host commands is opt-in for a format.
 func (w *workspace) supported(id commandID) bool {
 	switch id {
-	case "document.new", cmdNewText, "latex.new", "document.open", "document.paste", cmdSave, "window.close", cmdFind, "edit.next", "edit.previous", "view.back", "view.focus", "clips.show", cmdClip, "clips.review":
+	case "document.new", cmdNewText, "latex.new", "document.open", "document.paste", cmdSave, "window.close", cmdFind, "edit.next", "edit.previous", "view.back", "view.focus", "clips.show", cmdClip, "clips.review", cmdReload, cmdShare:
 		return true
+	case cmdReveal, cmdCopyPath, cmdRename:
+		return w.hasFileManager()
 	case cmdSaveAs:
 		return w.file.format.writable()
 	}
@@ -184,8 +200,16 @@ func (w *workspace) resolve(c command, target foreground) func() {
 		if w.printing.GetUntracked() {
 			return nil
 		}
-	case cmdPageBack, cmdPageNext, cmdZoomIn, cmdZoomOut, cmdFit:
+	case cmdReveal, cmdCopyPath, cmdRename, cmdReload, cmdShare:
+		if w.file.path == "" {
+			return nil
+		}
+	case cmdPageBack, cmdPageNext:
 		if !w.pages.enabled(c.id) {
+			return nil
+		}
+	case cmdZoomIn, cmdZoomOut, cmdFit:
+		if !w.canZoom(c.id) {
 			return nil
 		}
 	}
@@ -228,6 +252,8 @@ func (w *workspace) bindMenu() {
 		w.reader.Get()
 		w.choosingLanguage.Get()
 		w.goLine.Get()
+		w.renaming.Get()
+		w.textScale.Get()
 		w.unlock.Get()
 		w.comparing.Get()
 		w.missing.Get()
