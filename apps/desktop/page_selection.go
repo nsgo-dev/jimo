@@ -18,6 +18,10 @@ func (p *pageReader) highlight(index int) core.Node {
 	return core.Dynamic(func(*core.Scope) core.Node {
 		p.marks.Get()
 		parts := p.selection
+		tint := ui.Alpha(accent, 0.26)
+		if t := p.tool.Get(); t != noTool {
+			tint = ui.Alpha(rgb(markColor(t.kind(), p.w.desk.marks.Tools[t.kind()])), 0.45)
+		}
 		if g := p.pointer; g != nil {
 			parts = g.preview
 		}
@@ -32,7 +36,7 @@ func (p *pageReader) highlight(index int) core.Node {
 					Width: core.Pct(100), Height: core.Pct(100), PointerEvents: core.PointerEventsNone,
 				},
 				Draw: func(d *core.Drawing, size core.Size) {
-					d.SetFillColor(ui.Alpha(accent, 0.26))
+					d.SetFillColor(tint)
 					w, h := float32(size.Width), float32(size.Height)
 					for _, b := range s.Boxes {
 						d.FillRect(float32(b.X)*w, float32(b.Y)*h, float32(b.Width)*w, float32(b.Height)*h)
@@ -128,6 +132,11 @@ func (p *pageReader) toggleLayer() {
 		}
 		p.w.focusEditor()
 		return
+	}
+	p.closeCard()
+	if p.annotating.GetUntracked() {
+		p.annotating.Set(false)
+		p.tool.Set(noTool)
 	}
 	p.textMode = true
 	p.start, p.end = 0, 0
@@ -250,6 +259,8 @@ func (p *pageReader) mouseDown(e core.MouseButtonEvent) {
 	if e.Button != core.MouseButtonLeft {
 		return
 	}
+	p.closeCard()
+	p.focused = 0
 	p.surface.Focus()
 	p.clearSelection()
 	if start, ok := p.hit(e.PagePosition, false); ok {
@@ -323,6 +334,10 @@ func (p *pageReader) mouseUp(e core.MouseButtonEvent) {
 		p.cancelDrag()
 		id := p.pickID.Load()
 		start := g.origin
+		if mark := p.markAt(start); mark != 0 {
+			p.openCard(mark)
+			return
+		}
 		go func() {
 			if page, ok := p.doc.Destination(start.page, start.xy.X, start.xy.Y); ok {
 				p.w.cx.Post(func() {
@@ -345,7 +360,7 @@ func (p *pageReader) mouseUp(e core.MouseButtonEvent) {
 		}
 		p.pointer = nil
 		if !p.picking {
-			p.finishSelection(g.preview, g.err)
+			p.finishDrag(g.preview, g.err)
 		}
 		return
 	}
@@ -359,6 +374,14 @@ func (p *pageReader) finishSelection(parts []pages.Selection, err error) {
 		parts = nil
 	}
 	p.setSelection(parts)
+}
+
+// finishDrag also marks the text when a tool is active, as other PDF apps do.
+func (p *pageReader) finishDrag(parts []pages.Selection, err error) {
+	p.finishSelection(parts, err)
+	if t := p.tool.GetUntracked(); err == nil && t != noTool {
+		p.apply(parts, t)
+	}
 }
 
 func (p *pageReader) contextMenu(e core.ContextMenuEvent) {
@@ -418,7 +441,7 @@ func (p *pageReader) runDrag() {
 					g.preview, g.err = selected, err
 					bump(p.marks)
 				} else if p.queued == nil {
-					p.finishSelection(selected, err)
+					p.finishDrag(selected, err)
 				}
 			}
 			p.runDrag()

@@ -36,6 +36,7 @@ func (p *pageReader) pageList(cx *core.Scope, frame core.Style) core.Node {
 		}
 	}
 	width = max(160, width)
+	p.pageWidth = width
 	seq := p.requestID.Load()
 	list := core.List{Ref: &p.list, TestID: "page-list", Count: p.doc.Count, InitialScrollIndex: p.index, MaxCells: 1, Gap: 12,
 		EstimatedSize: width / core.Points(p.aspect), Style: core.Style{Width: core.Pt(width + 24), Padding: core.All(12), Height: core.Pct(100), FlexShrink: core.NoShrink, LayoutDirection: core.DirectionLTR},
@@ -70,7 +71,7 @@ func (p *pageReader) pageList(cx *core.Scope, frame core.Style) core.Node {
 					if !valid() {
 						return
 					}
-					data, err := p.doc.Render(index, min(2048, int(width*2)))
+					data, err := p.doc.Render(index, p.rasterWidth())
 					if !valid() {
 						return
 					}
@@ -119,6 +120,9 @@ func (p *pageReader) pageList(cx *core.Scope, frame core.Style) core.Node {
 		Children: []core.Node{hint, core.Scroll{Ref: &p.horizontal, Horizontal: true, Style: core.Style{Width: core.Pct(100), FlexGrow: 1, MinHeight: core.Pt(0), JustifyContent: core.JustifyCenter, LayoutDirection: core.DirectionLTR}, Children: []core.Node{list}}}}
 }
 
+// rasterWidth leaves room for high-density screens.
+func (p *pageReader) rasterWidth() int { return min(2048, int(p.pageWidth*2)) }
+
 func (p *pageReader) pageView(cx *core.Scope, index int, img raster, width core.Points, anchor bool) core.Node {
 	ref := &core.Ref{}
 	p.rows[index] = ref
@@ -136,7 +140,16 @@ func (p *pageReader) pageView(cx *core.Scope, index int, img raster, width core.
 	}
 	return core.View{Ref: ref, TestID: id, Style: core.Style{Width: core.Pt(width), AspectRatio: img.aspect, FlexShrink: core.NoShrink, LayoutDirection: core.DirectionLTR, Background: paper},
 		Children: []core.Node{
-			core.Image{Label: fmt.Sprintf("%s %d", p.w.msg().PdfPage(), index+1), Source: core.ImageSource{Data: img.data}, ResizeMode: core.Contain, Style: core.Style{Width: core.Pct(100), Height: core.Pct(100)}},
+			core.Dynamic(func(*core.Scope) core.Node {
+				p.painted.Get()
+				data := img.data
+				if f, ok := p.fresh[index]; ok {
+					data = f.data
+				}
+				return core.Image{Label: fmt.Sprintf("%s %d", p.w.msg().PdfPage(), index+1), Source: core.ImageSource{Data: data}, ResizeMode: core.Contain, Style: core.Style{Width: core.Pct(100), Height: core.Pct(100)}}
+			}),
+			p.markLayer(index),
+			p.cardLayer(index),
 			p.highlight(index),
 		}}
 }

@@ -6,57 +6,36 @@ import (
 	"errors"
 	"image"
 	"image/draw"
-	"math"
 	"slices"
 	"strings"
-	"sync"
-	"time"
 
-	"github.com/klippa-app/go-pdfium"
 	"github.com/klippa-app/go-pdfium/enums"
 	pdferr "github.com/klippa-app/go-pdfium/errors"
 	"github.com/klippa-app/go-pdfium/references"
 	"github.com/klippa-app/go-pdfium/requests"
-	"github.com/klippa-app/go-pdfium/webassembly"
-	"github.com/tetratelabs/wazero"
-	"github.com/tetratelabs/wazero/api"
-	"github.com/tetratelabs/wazero/experimental"
 )
 
-// Compile once, but keep each document in its own instance without a host filesystem. Limit linear memory to 512 MiB per instance.
-var pdfPool = sync.OnceValues(func() (pdfium.Pool, error) {
-	return webassembly.Init(webassembly.Config{
-		MaxTotal: 4,
-		FSConfig: wazero.NewFSConfig(),
-		RuntimeConfig: wazero.NewRuntimeConfig().WithMemoryLimitPages(8192).
-			WithCoreFeatures(api.CoreFeaturesV2 | experimental.CoreFeaturesExceptionHandling),
-	})
-})
-
 type pdfDocument struct {
-	engine pdfium.Pdfium
-	doc    references.FPDF_DOCUMENT
-	count  int
+	pdfiumFile
+	count     int
+	scratch   *pdfiumFile
+	noScratch bool
 }
 
 func open(data []byte, password string) (*Document, error) {
-	pool, err := pdfPool()
+	engine, err := readerEngine()
 	if err != nil {
-		return nil, ErrUnsupported
-	}
-	engine, err := pool.GetInstance(5 * time.Second)
-	if err != nil {
-		return nil, ErrLimit
+		return nil, err
 	}
 	result, err := engine.OpenDocument(&requests.OpenDocument{File: &data, Password: &password})
 	if err != nil {
-		engine.Close()
+		closeReader(engine)
 		if errors.Is(err, pdferr.ErrPassword) {
 			return nil, ErrLocked
 		}
 		return nil, ErrInvalid
 	}
-	d := &pdfDocument{engine: engine, doc: result.Document}
+	d := &pdfDocument{pdfiumFile: pdfiumFile{engine: engine, doc: result.Document}}
 	count, err := engine.FPDF_GetPageCount(&requests.FPDF_GetPageCount{Document: d.doc})
 	if err != nil || count.PageCount < 1 {
 		d.close()
@@ -68,16 +47,15 @@ func open(data []byte, password string) (*Document, error) {
 	}
 	d.count = count.PageCount
 	rights, err := engine.FPDF_GetDocPermissions(&requests.FPDF_GetDocPermissions{Document: d.doc})
-	return &Document{pdf: d, count: d.count, canCopy: err == nil && rights.CopyOrExtractText}, nil
+	return &Document{pdf: d, count: d.count, canCopy: err == nil && rights.CopyOrExtractText, canMark: err == nil && rights.AddOrModifyTextAnnotations}, nil
 }
 
 func (d *pdfDocument) close() {
+	if d.scratch != nil {
+		d.scratch.closeFile()
+	}
 	d.engine.FPDF_CloseDocument(&requests.FPDF_CloseDocument{Document: d.doc})
-	d.engine.Close()
-}
-
-func (d *pdfDocument) page(index int) requests.Page {
-	return requests.Page{ByIndex: &requests.PageByIndex{Document: d.doc, Index: index}}
+	closeReader(d.engine)
 }
 
 func (d *pdfDocument) render(index, width int) (*image.RGBA, error) {
@@ -92,7 +70,7 @@ func (d *pdfDocument) render(index, width int) (*image.RGBA, error) {
 	if err != nil {
 		return nil, err
 	}
-	rendered, err := d.engine.RenderPageInPixels(&requests.RenderPageInPixels{Page: page, Width: w, Height: h})
+	rendered, err := d.engine.RenderPageInPixels(&requests.RenderPageInPixels{Page: page, Width: w, Height: h, RenderFlags: enums.FPDF_RENDER_FLAG_ANNOT})
 	if err != nil {
 		return nil, ErrRender
 	}
@@ -111,19 +89,6 @@ func (d *pdfDocument) render(index, width int) (*image.RGBA, error) {
 	dst := image.NewRGBA(src.Bounds())
 	draw.Draw(dst, dst.Bounds(), src, src.Bounds().Min, draw.Src)
 	return dst, nil
-}
-
-func (d *pdfDocument) position(page requests.Page, p Point) (Point, error) {
-	// Map normalized display coordinates through PDFium's crop and rotation transform.
-	const extent = 1 << 20
-	r, err := d.engine.FPDF_DeviceToPage(&requests.FPDF_DeviceToPage{
-		Page: page, SizeX: extent, SizeY: extent,
-		DeviceX: int(math.Round(p.X * extent)), DeviceY: int(math.Round(p.Y * extent)),
-	})
-	if err != nil {
-		return Point{}, ErrPage
-	}
-	return Point{r.PageX, r.PageY}, nil
 }
 
 func (d *pdfDocument) text(index int, pick *pick) (Selection, error) {
@@ -219,24 +184,16 @@ func (d *pdfDocument) text(index int, pick *pick) (Selection, error) {
 	if boxes.Count > MaxSelectionBoxes {
 		return Selection{}, ErrLimit
 	}
-	display := func(x, y float64) (Point, error) {
-		const extent = 1 << 20
-		pt, err := d.engine.FPDF_PageToDevice(&requests.FPDF_PageToDevice{Page: page, SizeX: extent, SizeY: extent, PageX: x, PageY: y})
-		if err != nil {
-			return Point{}, ErrPage
-		}
-		return Point{float64(pt.DeviceX) / extent, float64(pt.DeviceY) / extent}, nil
-	}
 	for i := 0; i < boxes.Count; i++ {
 		box, err := d.engine.FPDFText_GetRect(&requests.FPDFText_GetRect{TextPage: tp, Index: i})
 		if err != nil {
 			return Selection{}, ErrPage
 		}
-		a, err := display(box.Left, box.Top)
+		a, err := d.display(page, box.Left, box.Top)
 		if err != nil {
 			return Selection{}, err
 		}
-		b, err := display(box.Right, box.Bottom)
+		b, err := d.display(page, box.Right, box.Bottom)
 		if err != nil {
 			return Selection{}, err
 		}

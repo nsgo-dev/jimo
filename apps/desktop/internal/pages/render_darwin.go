@@ -51,6 +51,8 @@ var cg struct {
 	fillColor      func(uintptr, float64, float64, float64, float64)
 	fillRect       func(uintptr, rect)
 	scale          func(uintptr, float64, float64)
+	colorCount     func(uintptr) uintptr
+	colorParts     func(uintptr) *float64
 }
 
 var loadGraphics = sync.OnceValue(func() error {
@@ -67,6 +69,8 @@ var loadGraphics = sync.OnceValue(func() error {
 	purego.RegisterLibFunc(&cg.fillColor, lib, "CGContextSetRGBFillColor")
 	purego.RegisterLibFunc(&cg.fillRect, lib, "CGContextFillRect")
 	purego.RegisterLibFunc(&cg.scale, lib, "CGContextScaleCTM")
+	purego.RegisterLibFunc(&cg.colorCount, lib, "CGColorGetNumberOfComponents")
+	purego.RegisterLibFunc(&cg.colorParts, lib, "CGColorGetComponents")
 	return nil
 })
 

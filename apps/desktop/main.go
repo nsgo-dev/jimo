@@ -231,6 +231,17 @@ func (w *workspace) session() core.Node {
 			w.bindShortcut(cx, "escape", w.closeSearch)
 		} else if w.focus.Get() {
 			w.bindShortcut(cx, "escape", w.toggleFocus)
+		} else if w.mountBinding.Get(); w.pages != nil && w.pages.annotating.Get() {
+			p := w.pages
+			w.bindShortcut(cx, "escape", func() {
+				if p.card.GetUntracked() != 0 {
+					p.closeCard()
+				} else if p.tool.GetUntracked() != noTool {
+					p.tool.Set(noTool)
+				} else {
+					p.annotate(false)
+				}
+			})
 		}
 	})
 	return core.Dynamic(func(cx *core.Scope) core.Node {
@@ -280,8 +291,18 @@ func (w *workspace) value() string {
 	}
 	return w.rich.value()
 }
-func (w *workspace) dirty() bool { return w.file.format.writable() && w.value() != w.file.original }
-func bump(s *core.Signal[int])   { s.Update(func(v int) int { return v + 1 }) }
+func (w *workspace) dirty() bool {
+	if w.pages != nil {
+		return w.pages.annotations.dirty()
+	}
+	return w.file.format.writable() && w.value() != w.file.original
+}
+
+// canSave covers PDFs too, which take annotations but have no text encoder.
+func (w *workspace) canSave() bool {
+	return w.file.format.writable() || w.pages != nil && w.pages.canMark()
+}
+func bump(s *core.Signal[int]) { s.Update(func(v int) int { return v + 1 }) }
 func (w *workspace) message(s string) {
 	if w.stopNotice != nil {
 		w.stopNotice()
@@ -387,6 +408,7 @@ func (w *workspace) installView(d document, sample bool, p *pageReader, m *manus
 	w.pages = p
 	if p != nil {
 		p.request(0)
+		p.scanMarks()
 	}
 	if d.format == legacyWord {
 		w.systemPreview()
@@ -556,6 +578,10 @@ func (w *workspace) pick() {
 func (w *workspace) save()   { w.run(cmdSave) }
 func (w *workspace) saveAs() { w.run(cmdSaveAs) }
 func (w *workspace) write(as bool, next func()) {
+	if w.pages != nil {
+		w.writePDF(as, next)
+		return
+	}
 	if !w.file.format.writable() || w.pending {
 		return
 	}

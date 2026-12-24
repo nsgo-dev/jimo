@@ -90,6 +90,7 @@ func (w *workspace) view() core.Node {
 				return w.toolbar(cx)
 			})
 		}},
+		core.Dynamic(w.annotationBar),
 		core.Show{When: func() bool { return w.change.Get() != nil }, Then: w.changeBar},
 		core.Show{When: w.searching.Get, Then: w.searchBar},
 		core.Dynamic(w.inboxBar),
@@ -400,6 +401,9 @@ func (w *workspace) status() core.Node {
 			core.Text{TestID: "count", Style: caption, ContentFunc: func() string {
 				w.content.Get()
 				var text string
+				if w.pages != nil && w.pages.canMark() {
+					return ""
+				}
 				if w.file.format == pdfFormat || w.file.format == legacyWord {
 					return w.msg().ReadOnly()
 				}
@@ -412,8 +416,9 @@ func (w *workspace) status() core.Node {
 			}},
 			ui.Button{TestID: "clips", Variant: ui.ButtonGhost, Icon: lucide.ClipboardList, TextFunc: func() string {
 				w.clips.revision.Get()
-				if len(w.clips.items) > 0 {
-					return fmt.Sprintf("%s  %d", w.msg().Clips(), len(w.clips.items))
+				w.mountBinding.Get()
+				if _, total := w.clipTotals(); total > 0 {
+					return fmt.Sprintf("%s  %d", w.msg().Clips(), total)
 				}
 				return w.msg().Clips()
 			}, OnPress: func() {

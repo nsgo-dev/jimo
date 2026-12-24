@@ -92,9 +92,16 @@ func (w *workspace) documentToolbar(cx *core.Scope) core.Node {
 	}
 	nodes = append(nodes, icon("new", m.NewFile()+" · Markdown", "mod+n", lucide.FilePlus, w.action("document.new")), icon("open", m.Open(), "mod+o", lucide.FolderOpen, w.action("document.open")))
 	menu := []core.Node{ui.MenuItem{Text: m.NewFile() + " · " + m.PlainText(), TestID: "new-text", OnSelect: w.action(cmdNewText)}, w.recentMenu(), ui.MenuItem{Text: m.PasteDocument(), OnSelect: w.action("document.paste")}}
-	if f.writable() {
-		nodes = append(nodes, icon("save", m.Save(), "mod+s", lucide.Save, w.save))
+	if w.canSave() {
+		save := icon("save", m.Save(), "mod+s", lucide.Save, w.save)
+		if w.pages != nil {
+			save.Disabled = func() bool { w.content.Get(); return !w.dirty() }
+		}
+		nodes = append(nodes, save)
 		menu = append(menu, ui.MenuItem{Text: m.SaveAs(), Shortcut: "mod+shift+s", OnSelect: w.saveAs})
+		if w.canWriteOriginal() {
+			menu = append(menu, ui.MenuItem{TestID: "write-original", Text: m.WriteOriginal(), OnSelect: w.action(cmdOriginal), Disabled: func() bool { w.content.Get(); return !w.dirty() }})
+		}
 	}
 	nodes = append(nodes, space())
 	switch f {

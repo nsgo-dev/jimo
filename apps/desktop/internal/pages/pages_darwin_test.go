@@ -65,3 +65,25 @@ func TestLockedAndRestricted(t *testing.T) {
 		t.Fatalf("selection=%q err=%v", s, err)
 	}
 }
+
+func TestAnnotateEncrypted(t *testing.T) {
+	data := restrictedSample(t)
+	d := openBytes(t, data, "sample-user")
+	if d.CanMark() {
+		t.Fatal("restricted document allowed annotations")
+	}
+	m := Mark{Color: Color{255, 227, 92}, Note: "secret note", Quads: []Quad{Box{.1, .2, .3, .1}.Quad()}}
+	out, err := Annotate(data, "sample-owner", []Edit{{After: &m}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(out, []byte("secret note")) {
+		t.Fatal("note stored in the clear")
+	}
+	if _, err := Open(out, ""); !errors.Is(err, ErrLocked) {
+		t.Fatal("lost the password", err)
+	}
+	if again := openBytes(t, out, "sample-user"); again.CanCopy() || again.Count() != 5 {
+		t.Fatal("changed permissions or pages")
+	}
+}

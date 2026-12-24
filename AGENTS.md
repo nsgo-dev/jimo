@@ -5,7 +5,7 @@ Jimo is a native Markdown editor and CLI built with Go and NSGo, with a static w
 ## Principles
 
 - Documents belong to the user. Never write a file without an explicit save, and never send document text, filenames or paths over the network.
-- Keep the boundaries in ARCHITECTURE.md: format providers stay window-independent, readers stay read-only, and export stays inside a sandboxed local browser.
+- Keep the boundaries in ARCHITECTURE.md: format providers stay window-independent, readers never change the file they opened, and export stays inside a sandboxed local browser.
 - Every user-facing string goes through `apps/desktop/locales`; keep RTL layouts working.
 - Prefer NSGo's own components and APIs over local workarounds, and remove workarounds once the pinned NSGo version fixes them.
 

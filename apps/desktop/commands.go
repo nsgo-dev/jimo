@@ -4,6 +4,8 @@ import (
 	"path/filepath"
 	"slices"
 
+	"jimo/apps/desktop/internal/pages"
+
 	"github.com/nsgo-dev/nsgo/base/editor"
 	rich "github.com/nsgo-dev/nsgo/base/richeditor"
 	"github.com/nsgo-dev/nsgo/desktop"
@@ -34,6 +36,8 @@ const (
 	cmdRename   commandID = "document.rename"
 	cmdReload   commandID = "document.reload"
 	cmdShare    commandID = "document.share"
+	cmdAnnotate commandID = "pdf.annotate"
+	cmdOriginal commandID = "pdf.writeOriginal"
 )
 
 type menuGroup uint8
@@ -67,6 +71,7 @@ func (w *workspace) commands() []command {
 		{"document.paste", fileGroup, "", m.PasteDocument(), w.pasteDocument},
 		{cmdSave, fileGroup, "mod+s", m.Save(), func() { w.write(false, nil) }},
 		{cmdSaveAs, fileGroup, "mod+shift+s", m.SaveAs(), func() { w.write(true, nil) }},
+		{cmdOriginal, fileGroup, "", m.WriteOriginal(), w.writeOriginal},
 		{cmdReveal, fileGroup, "", m.ShowInFinder(), func() { w.reveal(w.file.path) }},
 		{cmdCopyPath, fileGroup, "", m.CopyPath(), w.copyPath},
 		{cmdRename, fileGroup, "", m.Rename(), w.startRename},
@@ -87,6 +92,7 @@ func (w *workspace) commands() []command {
 		{"edit.next", editGroup, "mod+g", m.NextHit(), func() { w.find(false) }},
 		{"edit.previous", editGroup, "mod+shift+g", m.PrevHit(), func() { w.find(true) }},
 		{cmdCopy, editGroup, "mod+shift+c", m.CopyMarkdown(), w.copyMarkdown},
+		{cmdAnnotate, editGroup, "mod+shift+h", m.Annotate(), func() { w.pages.annotate(!w.pages.annotating.GetUntracked()) }},
 		{"markdown.link", editGroup, "mod+k", m.EditLink(), w.editLink},
 		{"markdown.section", editGroup, "", m.CopySection(), w.copySection},
 		{"markdown.code", editGroup, "", m.CopyCode(), w.copyCode},
@@ -150,7 +156,11 @@ func (w *workspace) supported(id commandID) bool {
 	case cmdReveal, cmdCopyPath, cmdRename:
 		return w.hasFileManager()
 	case cmdSaveAs:
-		return w.file.format.writable()
+		return w.canSave()
+	case cmdAnnotate:
+		return w.pages != nil && pages.Writable
+	case cmdOriginal:
+		return w.canWriteOriginal()
 	case cmdWindow:
 		return w.desk.canOpen()
 	}
@@ -185,7 +195,15 @@ func (w *workspace) resolve(c command, target foreground) func() {
 	}
 	switch c.id {
 	case cmdSave:
-		if !w.file.format.writable() {
+		if !w.canSave() || w.pages != nil && !w.dirty() {
+			return nil
+		}
+	case cmdAnnotate:
+		if !w.pages.canMark() {
+			return nil
+		}
+	case cmdOriginal:
+		if !w.dirty() {
 			return nil
 		}
 	case cmdFind, "edit.next", "edit.previous":
@@ -197,7 +215,7 @@ func (w *workspace) resolve(c command, target foreground) func() {
 			return nil
 		}
 	case "clips.review":
-		if w.clips.included() == 0 {
+		if !w.clipsReady() {
 			return nil
 		}
 	case "markdown.link", "view.outline":
@@ -375,15 +393,25 @@ func (w *workspace) editMenu(target foreground) []desktop.MenuItem {
 
 			item.Shortcut = role.Shortcut(w.cx.Env().AppleKeys())
 			item.Role = desktop.MenuRoleNone
-			item.Disabled = !w.file.format.writable() && role != desktop.MenuCopy && role != desktop.MenuSelectAll
+			item.Disabled = !w.canEdit(role)
 		}
 		items = append(items, item)
 	}
 	return items
 }
 
+func (w *workspace) canEdit(role desktop.MenuRole) bool {
+	switch role {
+	case desktop.MenuCopy, desktop.MenuSelectAll:
+		return true
+	case desktop.MenuUndo, desktop.MenuRedo:
+		return w.canSave()
+	}
+	return w.file.format.writable()
+}
+
 func (w *workspace) editDocument(role desktop.MenuRole) {
-	if !w.file.format.writable() && role != desktop.MenuCopy && role != desktop.MenuSelectAll {
+	if !w.canEdit(role) {
 		return
 	}
 	if role == desktop.MenuUndo || role == desktop.MenuRedo {
@@ -474,6 +502,19 @@ func (w *workspace) editorContext(ev editor.ContextMenuEvent) {
 				w.editDocument(desktop.MenuPaste)
 			}
 		}})
+	}
+	if p := w.pages; p != nil && !p.textMode && p.canMark() {
+		items = append(items, desktop.MenuItem{Separator: true})
+		for _, t := range []struct {
+			label string
+			tool  markTool
+		}{{m.HighlightText(), highlightTool}, {m.UnderlineText(), underlineTool}, {m.Strike(), strikeTool}, {m.NoteTool() + "…", noteTool}} {
+			items = append(items, desktop.MenuItem{Label: t.label, Disabled: len(p.selection) == 0, OnSelect: func() {
+				if valid() {
+					p.apply(p.selection, t.tool)
+				}
+			}})
+		}
 	}
 	items = append(items, desktop.MenuItem{Separator: true})
 	for _, c := range w.commands() {
