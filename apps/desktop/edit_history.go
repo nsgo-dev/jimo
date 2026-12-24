@@ -143,6 +143,12 @@ func (w *workspace) bindHistory() {
 
 func (w *workspace) stepHistory(redo bool) {
 	h := &w.edits
+	if w.pages != nil {
+		if !w.pending {
+			w.pages.undoMarks(redo)
+		}
+		return
+	}
 	if !w.file.format.writable() || h.replaying || w.pending {
 		return
 	}

@@ -24,16 +24,12 @@ func (n *notebook) editingCopy() bool {
 	return d != nil && d.text.GetUntracked() != d.base
 }
 
-func (n *notebook) markdown() string {
-	return combine(n.items, n.headings.GetUntracked())
-}
-
 func (w *workspace) reviewClips() {
-	if w.clips.included() == 0 || w.clips.reviewing.GetUntracked() != nil || !w.checkClips() {
+	if !w.clipsReady() || w.clips.reviewing.GetUntracked() != nil || !w.checkClips() {
 		return
 	}
 	w.message("")
-	out := w.clips.markdown()
+	out := w.clipMarkdown()
 	w.clips.reviewing.Set(&clipDraft{base: out, text: core.NewSignal(w.cx, out)})
 }
 
@@ -82,7 +78,7 @@ func (w *workspace) reviewStaleCopy(d *clipDraft) {
 		{Label: m.KeepOld()}, {Label: m.Cancel(), Role: core.AlertCancel},
 	}}, func(choice int) {
 		w.pending = false
-		if choice == 0 && w.clips.reviewing.GetUntracked() == d && d.base == w.clips.markdown() {
+		if choice == 0 && w.clips.reviewing.GetUntracked() == d && d.base == w.clipMarkdown() {
 			for i := range w.clips.stale {
 				w.clips.items[i].archived = true
 			}
@@ -93,14 +89,14 @@ func (w *workspace) reviewStaleCopy(d *clipDraft) {
 
 func (w *workspace) sendClips(save bool) {
 	d := w.clips.reviewing.GetUntracked()
-	if w.pending || d == nil || len(w.clips.items) == 0 {
+	if w.pending || d == nil || !w.clipsReady() {
 		return
 	}
 	out := d.text.GetUntracked()
 	if strings.TrimSpace(out) == "" {
 		return
 	}
-	if w.clips.markdown() != d.base {
+	if w.clipMarkdown() != d.base {
 		w.report(issue(locales.Messages.CheckAgain))
 		return
 	}
@@ -134,7 +130,7 @@ func (w *workspace) sendClips(save bool) {
 			}
 		}
 		// A native picker can call Accept repeatedly before closing.
-		if w.clips.reviewing.GetUntracked() != d || d.text.GetUntracked() != out || w.clips.markdown() != d.base || len(w.staleClips()) > 0 {
+		if w.clips.reviewing.GetUntracked() != d || d.text.GetUntracked() != out || w.clipMarkdown() != d.base || len(w.staleClips()) > 0 {
 			return issue(locales.Messages.CheckAgain)
 		}
 		return nil

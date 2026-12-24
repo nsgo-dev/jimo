@@ -414,14 +414,17 @@ func (w *workspace) clipsPane(cx *core.Scope) core.Node {
 		}},
 		core.Scroll{Style: fill, Children: []core.Node{core.Dynamic(func(*core.Scope) core.Node {
 			w.clips.revision.Get()
-			if len(w.clips.items) == 0 {
-				w.mountBinding.Get()
+			w.mountBinding.Get()
+			var cards []core.Node
+			if w.pages != nil {
+				cards = w.markCards()
+			}
+			if len(cards) == 0 && len(w.clips.items) == 0 {
 				if w.file.format != mdFormat {
 					return core.Text{Content: m.SelectText(), Style: caption}
 				}
 				return core.Text{Content: m.ClipHint(), Style: caption}
 			}
-			var cards []core.Node
 			for i, c := range w.clips.items {
 				cards = append(cards, w.clipCard(i, c))
 			}
@@ -438,11 +441,12 @@ func (w *workspace) clipsPane(cx *core.Scope) core.Node {
 		}},
 		ui.Button{TestID: "review-clips", TextFunc: func() string {
 			w.clips.revision.Get()
-			if count := w.clips.included(); count != len(w.clips.items) {
-				return fmt.Sprintf("%s  %d / %d", m.Preview(), count, len(w.clips.items))
+			w.mountBinding.Get()
+			if count, total := w.clipTotals(); count != total {
+				return fmt.Sprintf("%s  %d / %d", m.Preview(), count, total)
 			}
 			return m.Preview()
-		}, OnPress: w.reviewClips, Disabled: func() bool { w.clips.revision.Get(); return w.clips.included() == 0 }},
+		}, OnPress: w.reviewClips, Disabled: func() bool { w.clips.revision.Get(); w.mountBinding.Get(); return !w.clipsReady() }},
 	}}
 }
 

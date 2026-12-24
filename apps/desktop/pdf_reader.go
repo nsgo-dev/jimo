@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 
 	"jimo/apps/desktop/internal/pages"
@@ -21,6 +22,7 @@ import (
 
 // A reader owns a frozen version, one visible raster and at most three
 // thumbnails. It never enters the Markdown publication/repair pipeline.
+// Annotations sit on top of the frozen version until a save writes both.
 type pageReader struct {
 	surface, list, horizontal core.Ref
 	rows                      map[int]*core.Ref
@@ -47,11 +49,28 @@ type pageReader struct {
 	failed, textMode          bool
 	unlocked                  bool
 	image                     []byte
+	pageWidth                 core.Points
 	aspect                    float32
 	thumbs                    []thumbnail
 	text, query               string
 	start, end                int
 	code                      editor.Ref
+
+	// base is what annotations are written into, whatever was saved since.
+	// The password stays in memory so a save can open base again.
+	base                 []byte
+	password             string
+	signed               bool
+	annotations          annotations
+	annotating           *core.Signal[bool]
+	tool                 *core.Signal[markTool]
+	card, noted, painted *core.Signal[int]
+	focused              int // outlined after a jump from its clip
+	concealing           sync.Mutex
+	concealed            map[int]bool
+	concealID            int
+	fresh                map[int]raster // pages redrawn without their edited marks
+	freshID              map[int]int
 }
 type thumbnail struct {
 	page int
@@ -117,6 +136,8 @@ func (p *pageReader) request(index int) {
 	p.loadPage(index)
 }
 func (p *pageReader) loadPage(index int) {
+	p.closeCard()
+	clear(p.fresh)
 	seq := p.requestID.Add(1)
 	width := p.scale * 14
 	p.index = index
@@ -286,7 +307,7 @@ func (p *pageReader) controls() core.Node {
 			button("page-next", m.NextPage(), lucide.ChevronRight, cmdPageNext), divider(),
 			button("page-zoom-out", m.PageSmaller(), lucide.ZoomOut, cmdZoomOut),
 			core.Text{Content: fmt.Sprintf("%d%%", p.scale), Style: caption},
-			button("page-zoom-in", m.PageLarger(), lucide.ZoomIn, cmdZoomIn), button("page-fit", m.ZoomIn(), lucide.MoveHorizontal, cmdFit), layer}}
+			button("page-zoom-in", m.PageLarger(), lucide.ZoomIn, cmdZoomIn), button("page-fit", m.ZoomIn(), lucide.MoveHorizontal, cmdFit), layer, p.annotateButton()}}
 	})
 }
 

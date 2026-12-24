@@ -27,6 +27,9 @@ type desk struct {
 	language *core.Signal[string]
 	// recents counts changes to the stored list.
 	recents *core.Signal[int]
+	// marks holds the PDF annotation colors, and markStyle counts its changes.
+	marks     markSettings
+	markStyle *core.Signal[int]
 	// active is the window the user is in, which macOS shows the menu of.
 	active *core.Signal[*workspace]
 	// windows are the open ones, the most recently used last.
@@ -37,7 +40,7 @@ type desk struct {
 }
 
 func newDesk(cx *core.Scope, dir string, lookup releaseLookup, disks *installerActions) *desk {
-	d := &desk{cx: cx, dir: dir, disks: disks, recents: core.NewSignal(cx, 0),
+	d := &desk{cx: cx, dir: dir, disks: disks, recents: core.NewSignal(cx, 0), markStyle: core.NewSignal(cx, 0),
 		active: core.NewSignalFunc[*workspace](cx, nil, func(a, b *workspace) bool { return a == b })}
 	lang, _ := cx.Storage().GetItem(languageKey)
 	lang = savedLanguage(lang)
@@ -45,6 +48,7 @@ func newDesk(cx *core.Scope, dir string, lookup releaseLookup, disks *installerA
 	if lang != "" {
 		cx.SetLocale(lang)
 	}
+	d.loadMarkSettings()
 	d.updates = newUpdateChecks(cx, lookup)
 	if d.updates != nil {
 		d.updates.window = func() *core.Scope {
@@ -276,6 +280,10 @@ func (d *desk) rememberForUpgrade() {
 
 // renamed moves every reference to a document, whichever window holds it.
 func (d *desk) renamed(from, to string) {
+	if paths := d.annotatedPaths(); slices.Contains(paths, from) {
+		paths[slices.Index(paths, from)] = to
+		d.setAnnotatedPaths(paths)
+	}
 	for _, w := range d.windows {
 		changed := false
 		for i := range w.clips.items {

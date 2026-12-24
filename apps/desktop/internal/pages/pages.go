@@ -1,4 +1,5 @@
-// Package pages provides read-only access to one PDF snapshot.
+// Package pages reads one PDF snapshot and writes text annotations to a copy
+// of its bytes. An open document never changes the file it came from.
 package pages
 
 import (
@@ -22,6 +23,7 @@ var (
 	ErrPage        = errors.New("invalid PDF page or coordinates")
 	ErrLimit       = errors.New("PDF resource limit exceeded")
 	ErrRender      = errors.New("could not render PDF page")
+	ErrWrite       = errors.New("could not write PDF annotations")
 )
 
 // Page and Level are zero based. Only local page destinations are returned.
@@ -68,6 +70,8 @@ type reader interface {
 	text(index int, pick *pick) (Selection, error)
 	destination(index int, p Point) (int, bool)
 	outline() []Bookmark
+	marks(index int) ([]Mark, error)
+	conceal(m Mark, hide bool) error
 }
 
 // Document serializes native operations, including Close. Do not copy it.
@@ -77,6 +81,7 @@ type Document struct {
 	pdf     reader
 	count   int
 	canCopy bool
+	canMark bool
 }
 
 // Open takes its own snapshot. The caller must close the returned document.

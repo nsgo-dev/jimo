@@ -39,6 +39,7 @@ type draft struct {
 	Proposal     *string
 	Span         *reviewRange
 	Chosen       map[int]bool
+	Marks        *savedMarks `json:",omitempty"`
 }
 
 type recoveryStore struct {
@@ -140,6 +141,9 @@ func (w *workspace) snapshot() draft {
 	}
 	if v3 {
 		d.Schema = 3
+	}
+	if d.Marks = w.markDraft(); d.Marks != nil {
+		d.Schema = 4
 	}
 	return d
 }
@@ -243,7 +247,7 @@ func (w *workspace) recoverFile(path string) {
 		return
 	}
 	var d draft
-	if err = json.Unmarshal(data, &d); err != nil || (d.Schema < 1 || d.Schema > 3) || !d.Format.writable() || (d.Schema < 3 && d.Format != mdFormat) {
+	if err = json.Unmarshal(data, &d); err != nil || d.Schema < 1 || d.Schema > 4 || (d.Schema == 4) != (d.Marks != nil) || !d.Format.writable() || (d.Schema < 3 && d.Format != mdFormat) {
 		w.report(os.ErrInvalid)
 		return
 	}
@@ -275,6 +279,10 @@ func (w *workspace) recoverFile(path string) {
 			}
 			return
 		}
+		if d.Marks != nil {
+			w.recoverMarks(path, data, d)
+			return
+		}
 		w.guard(func() {
 			w.history = nil
 			doc := document{format: d.Format, original: d.Source, importedFrom: d.ImportedFrom}
@@ -288,20 +296,7 @@ func (w *workspace) recoverFile(path string) {
 			w.load(doc, false)
 			w.file.original = ""
 			bump(w.content)
-			if len(w.clips.items) == 0 {
-				w.clips.headings.Set(d.Headings)
-			}
-			for _, c := range d.Clips {
-				origin := -1
-				if c.Current && c.Path == "" {
-					origin = w.origin
-				}
-				w.clips.items = append(w.clips.items, excerpt{format: c.Format, from: c.From, to: c.To, title: c.Title, body: c.Body, path: c.Path, name: c.Name, note: c.Note, line: c.Line, version: c.Version, disk: c.Disk, sectionKey: c.SectionKey, rowKey: c.RowKey, archived: c.Archived, resolved: c.Resolved, excluded: c.Excluded, origin: origin})
-			}
-			if len(d.Clips) > 0 {
-				w.clipsChanged()
-				w.showClips()
-			}
+			w.restoreClips(d)
 			if d.Proposal != nil {
 				w.startReview(&revisionReview{after: *d.Proposal, label: m.Snapshot(), chosen: d.Chosen, span: d.Span})
 			}
@@ -314,6 +309,23 @@ func (w *workspace) recoverFile(path string) {
 			}
 		})
 	})
+}
+
+func (w *workspace) restoreClips(d draft) {
+	if len(w.clips.items) == 0 {
+		w.clips.headings.Set(d.Headings)
+	}
+	for _, c := range d.Clips {
+		origin := -1
+		if c.Current && c.Path == "" {
+			origin = w.origin
+		}
+		w.clips.items = append(w.clips.items, excerpt{format: c.Format, from: c.From, to: c.To, title: c.Title, body: c.Body, path: c.Path, name: c.Name, note: c.Note, line: c.Line, version: c.Version, disk: c.Disk, sectionKey: c.SectionKey, rowKey: c.RowKey, archived: c.Archived, resolved: c.Resolved, excluded: c.Excluded, origin: origin})
+	}
+	if len(d.Clips) > 0 {
+		w.clipsChanged()
+		w.showClips()
+	}
 }
 
 const recentKey = "documents.recent.v1"

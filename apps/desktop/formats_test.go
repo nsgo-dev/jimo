@@ -140,7 +140,7 @@ func TestPDFReaderWindow(t *testing.T) {
 	app.Key("mod+shift+s")
 	app.Key("mod+p")
 	app.Key("mod+shift+e")
-	if app.Exists("id:clip-0-source") || app.Exists("id:pdf-preview") || app.Exists("id:save") {
+	if app.Exists("id:clip-0-source") || app.Exists("id:pdf-preview") || enabled(app, "save") {
 		t.Fatal("image became editable")
 	}
 	app.Press("id:page-next")

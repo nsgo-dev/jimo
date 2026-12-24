@@ -27,7 +27,7 @@
 
 - Write Markdown with inline formatting, or switch to the source with **⌘ /**.
 - Hide the toolbar and outline for focus mode with **⇧ ⌘ F**.
-- Edit UTF-8 text and LaTeX source, read PDFs locally and review Word documents.
+- Edit UTF-8 text and LaTeX source, read and annotate PDFs locally and review Word documents.
 - Collect excerpts into Clips, add notes and copy a reviewed Markdown handoff.
 - Compare a draft with another file or the clipboard and apply selected changes.
 - Export HTML or PDF, and script documents with the built-in `jimo` CLI.

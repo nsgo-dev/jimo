@@ -7,7 +7,7 @@ Jimo is one Go binary that is both a native NSGo editor and a command-line tool,
 | Path | Responsibility |
 | --- | --- |
 | `apps/desktop` | `package main`: CLI entry, editor window, document formats, commands, clips, review, recovery, export and Mac updates |
-| `apps/desktop/internal/pages` | Read-only PDF snapshots: PDFKit on Apple platforms, PDFium in WebAssembly elsewhere, plus exact page selections |
+| `apps/desktop/internal/pages` | PDF snapshots and exact page selections: PDFKit on Apple platforms, PDFium in WebAssembly elsewhere. PDFium also writes annotations everywhere except iOS |
 | `apps/desktop/internal/word` | DOCX reader that extracts visible body text and builds an unbound Markdown copy |
 | `apps/desktop/locales` | Translation YAML files and the generated `catalog_gen.go` |
 | `apps/desktop/assets` | App icon, embedded Open Sans and the compressed KaTeX and Mermaid renderers |
@@ -24,8 +24,11 @@ Jimo is one Go binary that is both a native NSGo editor and a command-line tool,
 - NSGo shows the menu sent last, whichever macOS window is in use, so the desk follows the main window through AppKit. The headless tests cannot see this. Run `TestNativeWindowMenus` with `JIMO_TEST_ACTIVATE=1` after changing it; the test takes the focus.
 - A path belongs to one window at a time. Ask the desk before opening, saving over or renaming to a path.
 - `commands.go` owns command labels, shortcuts, visibility, target resolution and native menus. A stale callback must check that its window and document are still in front.
+- PDF annotations are appended to the bytes that were opened, never to an earlier result, and read back before the file is replaced. PDFKit must not write: its rewrite drops reply threads, opacity, attachments and metadata, and adds the account name.
+- The page image keeps showing a PDF's own marks until one is edited, so untouched marks look as their author left them. PDFKit reads and PDFium writes the same mark by its position among marks of its kind; the writer refuses when the two disagree.
+- Annotations save into a copy until the user has written to that path. A signed PDF is never rewritten in place.
 - `internal/word` has no way to save a document, and the Word and PDF readers never fetch external parts or follow external links.
-- Positions cross three units: editors use UTF-16, Goldmark uses bytes, and recovery stores UTF-8 Markdown byte ranges so drafts survive editor changes.
+- Positions cross three units: editors use UTF-16, Goldmark uses bytes, and recovery stores UTF-8 Markdown byte ranges so drafts survive editor changes. PDF drafts store annotation edits against the digest of the file on disk, never the PDF itself.
 - Clip review edits a separate copy. It never changes the manuscript, notes or collected excerpts.
 - PDF export, math and diagrams run in a local Chrome or Chromium with a temporary profile and restricted network. The exporter rejects remote images, raw HTML and unsupported destinations, and inspects the printed PDF before writing.
 - Writes check the file on disk first and replace it through a temporary sibling.

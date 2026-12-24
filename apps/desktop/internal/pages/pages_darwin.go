@@ -58,7 +58,7 @@ func open(data []byte, password string) (*Document, error) {
 		doc.Send(sel("release"))
 		return nil, ErrLimit
 	}
-	return &Document{pdf: pdfDocument(doc), count: count, canCopy: objc.Send[bool](doc, sel("allowsCopying"))}, nil
+	return &Document{pdf: pdfDocument(doc), count: count, canCopy: objc.Send[bool](doc, sel("allowsCopying")), canMark: objc.Send[bool](doc, sel("allowsCommenting"))}, nil
 }
 
 const utf8Encoding = 4 // NSUTF8StringEncoding
@@ -236,11 +236,7 @@ func (d pdfDocument) destination(index int, p Point) (int, bool) {
 		return 0, false
 	}
 	// PDFKit can return shouldDisplay=true for a hidden annotation.
-	const hidden, noView = 1 << 1, 1 << 5
-	key := class("NSString").Send(sel("stringWithUTF8String:"), "/F")
-	flags := link.Send(sel("valueForAnnotationKey:"), key)
-	if flags != 0 && (!objc.Send[bool](flags, sel("isKindOfClass:"), class("NSNumber")) ||
-		flags.Send(sel("unsignedIntegerValue"))&(hidden|noView) != 0) {
+	if hiddenAnnotation(link) {
 		return 0, false
 	}
 	// Accept a direct /Dest or a local /GoTo. Never inspect a URL or
