@@ -419,3 +419,7 @@ nameTaken: "এই নামে একটি ফাইল আগে থেকে
 actualSize: "প্রকৃত আকার"
 share: "শেয়ার করুন…"
 newWindow: "নতুন উইন্ডো"
+appearance: "রূপ"
+appearanceSystem: "সিস্টেম অনুযায়ী"
+appearanceLight: "হালকা"
+appearanceDark: "গাঢ়"

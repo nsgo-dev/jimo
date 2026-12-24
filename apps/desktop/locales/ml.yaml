@@ -419,3 +419,7 @@ nameTaken: "ഈ പേരിൽ ഒരു ഫയൽ ഇതിനകം ഉണ്
 actualSize: "യഥാർത്ഥ വലുപ്പം"
 share: "പങ്കിടുക…"
 newWindow: "പുതിയ വിൻഡോ"
+appearance: "രൂപഭാവം"
+appearanceSystem: "സിസ്റ്റം അനുസരിച്ച്"
+appearanceLight: "ലൈറ്റ്"
+appearanceDark: "ഡാർക്ക്"

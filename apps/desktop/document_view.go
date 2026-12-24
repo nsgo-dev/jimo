@@ -123,7 +123,7 @@ func (w *workspace) documentToolbar(cx *core.Scope) core.Node {
 		}
 		nodes = append(nodes, search)
 	}
-	menu = append(menu, ui.MenuSeparator{}, w.fileActions(), ui.MenuItem{Text: m.ReturnBack(), Shortcut: "mod+[", OnSelect: w.action("view.back")}, w.focusMenuItem())
+	menu = append(menu, ui.MenuSeparator{}, w.fileActions(), ui.MenuItem{Text: m.ReturnBack(), Shortcut: "mod+[", OnSelect: w.action("view.back")}, w.focusMenuItem(), w.appearanceSubmenu())
 	nodes = append(nodes, w.focusButton(), w.toolbarMenu(cx, ui.Menu{Align: core.AlignEnd, TestID: "file-menu", Label: m.File(), Trigger: ui.Button{Variant: ui.ButtonGhost, Icon: lucide.Ellipsis, Label: m.File()}, Children: menu}))
 	return core.View{Style: row.Merge(core.Style{Height: core.Pt(50), Padding: core.Symmetric(0, 14), Borders: core.Edges{Bottom: 1}, BorderColor: line, FlexShrink: core.NoShrink}), Children: nodes}
 }

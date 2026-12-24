@@ -340,6 +340,7 @@ func (w *workspace) menu() []desktop.MenuItem {
 			}
 		}
 	}
+	groups[viewGroup].Items = append(groups[viewGroup].Items, desktop.MenuItem{Separator: true}, w.appearanceMenu())
 	app := []desktop.MenuItem{{Role: desktop.MenuAbout}}
 	app = append(app, w.updateMenu(target)...)
 	app = append(app, w.installerMenu(target)...)

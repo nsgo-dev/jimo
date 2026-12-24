@@ -419,3 +419,7 @@ nameTaken: "इस नाम की फ़ाइल पहले से मौ�
 actualSize: "वास्तविक आकार"
 share: "शेयर करें…"
 newWindow: "नई विंडो"
+appearance: "दिखावट"
+appearanceSystem: "सिस्टम के अनुसार"
+appearanceLight: "हल्का"
+appearanceDark: "गहरा"

@@ -25,6 +25,8 @@ type desk struct {
 	disks    *installerActions
 	updates  *updateChecks
 	language *core.Signal[string]
+	// appearance is "light", "dark" or, to follow the system, empty.
+	appearance *core.Signal[string]
 	// recents counts changes to the stored list.
 	recents *core.Signal[int]
 	// active is the window the user is in, which macOS shows the menu of.
@@ -45,6 +47,7 @@ func newDesk(cx *core.Scope, dir string, lookup releaseLookup, disks *installerA
 	if lang != "" {
 		cx.SetLocale(lang)
 	}
+	d.loadAppearance()
 	d.updates = newUpdateChecks(cx, lookup)
 	if d.updates != nil {
 		d.updates.window = func() *core.Scope {

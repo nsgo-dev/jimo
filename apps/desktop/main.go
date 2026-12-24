@@ -26,7 +26,7 @@ func main() {
 }
 
 func startEditor(req launchRequest) {
-	opts := []nsgo.Option{nsgo.Appearance(core.AppearanceLight), nsgo.WindowSize(defaultWidth, defaultHeight), nsgo.WindowConstraints(windowLimits)}
+	opts := []nsgo.Option{nsgo.WindowSize(defaultWidth, defaultHeight), nsgo.WindowConstraints(windowLimits)}
 	if req.separate {
 		// A file handoff cannot carry stdin, presentation settings or the requested line.
 		opts = append(opts, nsgo.InstanceKey(fmt.Sprintf("cli-%d", os.Getpid())), nsgo.LaunchFiles(nil))
@@ -160,6 +160,7 @@ func (d *desk) workspace(cx *core.Scope, req launchRequest) *workspace {
 
 func (w *workspace) session() core.Node {
 	cx, req := w.cx, w.request
+	useTheme(cx)
 	first := !w.desk.started
 	if req.doc == nil || req.doc.format == pdfFormat {
 		w.load(document{original: welcome(w.msg())}, true)

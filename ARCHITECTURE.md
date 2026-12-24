@@ -39,6 +39,8 @@ Jimo is one Go binary that is both a native NSGo editor and a command-line tool,
 
 **Editing.** The rendered editor and source editor share one Markdown byte buffer and one undo history. Switching views maps the selection to the same occurrence or stays in the current view when it cannot.
 
+**Colors.** `appearance.go` holds every color in its light and dark shade and gives them to NSGo’s theme by name. Styles use those names, so open windows follow the appearance without a rebuild. Add a color there, not in a view, and keep text at a contrast of 4.5 or more.
+
 **Export.** `typeset.go` renders HTML, `preflight.go` measures it at the printable width, Chrome prints it, and `glyphs.go` checks the PDF for missing glyphs before the file is written.
 
 **Quit.** The desk settles one unfinished window, closes it and requests the quit again, so work started while another window was asking is not missed.
