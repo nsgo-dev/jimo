@@ -14,18 +14,9 @@ import (
 )
 
 var (
-	paper    = core.RGB(0xffffff)
-	surface  = core.RGB(0xf6f5f4)
-	line     = core.RGB(0xe5e3df)
-	ink      = core.RGB(0x1a1a1a)
-	body     = core.RGB(0x37352f)
-	muted    = core.RGB(0x787671)
-	accent   = core.RGB(0x5645d4)
-	lavender = core.RGB(0xe6e0f5)
-	linkBlue = core.RGB(0x0075de)
-	caption  = core.Style{FontSize: 12, LineHeight: 18, Color: muted}
-	row      = core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 4}
-	fill     = core.Style{FlexGrow: 1, FlexBasis: core.Pt(0), MinWidth: core.Pt(0), MinHeight: core.Pt(0)}
+	caption = core.Style{FontSize: 12, LineHeight: 18, Color: muted}
+	row     = core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 4}
+	fill    = core.Style{FlexGrow: 1, FlexBasis: core.Pt(0), MinWidth: core.Pt(0), MinHeight: core.Pt(0)}
 )
 
 func icon(id, title, key string, glyph func() *core.SVG, action func()) ui.IconButton {
@@ -144,6 +135,7 @@ func (w *workspace) toolbar(cx *core.Scope) core.Node {
 		ui.MenuItem{Text: m.ReturnBack(), Icon: lucide.CornerUpLeft, Shortcut: "mod+[", OnSelect: w.action("view.back")},
 		ui.MenuItem{Text: m.Typewriter(), TestID: "typewriter", Checked: w.typewriter.Get, OnSelect: w.toggleTypewriter, Shortcut: "mod+alt+t"},
 		w.focusMenuItem(),
+		w.appearanceSubmenu(),
 	}}
 	phone := phoneLayout(cx)
 	bar := core.View{Style: row.Merge(core.Style{Height: core.Pt(50), Padding: core.Symmetric(0, 14), Borders: core.Edges{Bottom: 1}, BorderColor: line, FlexShrink: core.NoShrink}), Children: []core.Node{
@@ -336,7 +328,7 @@ func writingStyles() rich.Styles {
 	}
 	return rich.Styles{
 		Content: core.Style{FontSize: 17, LineHeight: 29, Color: body, Padding: core.Edges{Left: 48, Right: 48, Top: 32, Bottom: 156}, Gap: 14},
-		Caret:   core.Style{Background: accent}, Selection: core.Style{Background: ui.Alpha(accent, 0.16)},
+		Caret:   core.Style{Background: accent}, Selection: core.Style{Background: selection},
 		Nodes: map[string]core.Style{
 			"heading[level=1]": heading(36, 48, 12), "heading[level=2]": heading(25, 36, 18), "heading[level=3]": heading(21, 32, 14),
 			"heading[level=4]": heading(19, 30, 12), "heading[level=5]": heading(17, 27, 10), "heading[level=6]": heading(16, 25, 8),

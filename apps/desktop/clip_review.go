@@ -193,7 +193,7 @@ func clipWarnings(cx *core.Scope, d *clipDraft, ref *core.Ref) core.Node {
 		ref.SetSelection(start, end)
 	}
 	nodes := []core.Node{
-		core.Text{TestID: "clip-problem", ContentFunc: func() string { return problems[index.Get()].label(m) }, MaxLines: 2, Style: fill.Merge(caption).Merge(core.Style{Color: core.RGB(0x834313)})},
+		core.Text{TestID: "clip-problem", ContentFunc: func() string { return problems[index.Get()].label(m) }, MaxLines: 2, Style: fill.Merge(caption).Merge(core.Style{Color: warningOn})},
 		ui.IconButton{TestID: "clip-jump", LabelFunc: func() string { return fmt.Sprintf("L%d", problems[index.Get()].line+1) }, Icon: lucide.CornerDownLeft, Size: 32, IconSize: 17, OnPress: func() { jump(0) }},
 	}
 	if len(problems) > 1 {
@@ -201,7 +201,7 @@ func clipWarnings(cx *core.Scope, d *clipDraft, ref *core.Ref) core.Node {
 			icon("clip-prev", m.PrevHit(), "", lucide.ChevronUp, func() { jump(-1) }),
 			icon("clip-next", m.NextHit(), "", lucide.ChevronDown, func() { jump(1) }))
 	}
-	return core.View{Style: row.Merge(core.Style{Background: core.RGB(0xfff6e5), CornerRadius: 7, Padding: core.Symmetric(3, 8)}), Children: nodes}
+	return core.View{Style: row.Merge(core.Style{Background: warning, CornerRadius: 7, Padding: core.Symmetric(3, 8)}), Children: nodes}
 }
 
 func (w *workspace) clipsDialog() core.Node {

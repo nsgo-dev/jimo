@@ -95,7 +95,7 @@ func (p *pageReader) pageList(cx *core.Scope, frame core.Style) core.Node {
 					if img != nil {
 						label = m.PreviewFailed()
 					}
-					return core.View{Style: core.Style{Width: core.Pt(width), AspectRatio: p.aspect, Background: paper}, Children: []core.Node{core.Text{Content: label, Style: caption}}}
+					return core.View{Style: core.Style{Width: core.Pt(width), AspectRatio: p.aspect, Background: sheet}, Children: []core.Node{core.Text{Content: label, Style: caption}}}
 				})
 			})
 		}}
@@ -134,7 +134,7 @@ func (p *pageReader) pageView(cx *core.Scope, index int, img raster, width core.
 	if p.reveal != nil && p.reveal.Page == index {
 		cx.Post(func() { p.scrollToMark(index) })
 	}
-	return core.View{Ref: ref, TestID: id, Style: core.Style{Width: core.Pt(width), AspectRatio: img.aspect, FlexShrink: core.NoShrink, LayoutDirection: core.DirectionLTR, Background: paper},
+	return core.View{Ref: ref, TestID: id, Style: core.Style{Width: core.Pt(width), AspectRatio: img.aspect, FlexShrink: core.NoShrink, LayoutDirection: core.DirectionLTR, Background: sheet},
 		Children: []core.Node{
 			core.Image{Label: fmt.Sprintf("%s %d", p.w.msg().PdfPage(), index+1), Source: core.ImageSource{Data: img.data}, ResizeMode: core.Contain, Style: core.Style{Width: core.Pct(100), Height: core.Pct(100)}},
 			p.highlight(index),

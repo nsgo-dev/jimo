@@ -419,3 +419,7 @@ nameTaken: "Датотека са овим називом већ постоји.
 actualSize: "Стварна величина"
 share: "Подели…"
 newWindow: "Нови прозор"
+appearance: "Изглед"
+appearanceSystem: "Као у систему"
+appearanceLight: "Светло"
+appearanceDark: "Тамно"

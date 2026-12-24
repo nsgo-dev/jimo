@@ -75,6 +75,7 @@ If you rename or move an open file in Finder, Jimo does not follow it. Open it a
 ## Read and review
 
 - Press ⌘= and ⌘- to change the text size and ⌘0 to reset it. Jimo remembers the size for all text documents. Exported files keep their own type size. In a PDF the same keys zoom the page and ⌘0 fits its width.
+- Jimo is light or dark with your system. To keep one, use **View → Appearance**, or the toolbar’s file menu. Exported files, printouts and PDF pages stay on white.
 - Use the outline to jump between headings. Command-click a heading link or a relative Markdown link and press ⌘[ to return. ⌘⇧R opens a read-only view with internal links. ⌘⌥T toggles typewriter scrolling.
 - Press ⌘/ to switch between the rendered document and Markdown source. Jimo carries a text selection to the same occurrence, including its direction. When you select a link label in source, switch back and press ⌘⇧C, the copy contains only the original selection. Moving the selection or editing the text ends this behavior.
 - If the selection cannot be carried over safely, Jimo stays in the current view. Click to place a single caret and try again. Examples include selecting only a hidden link destination, selecting across just one edge of a link in the rendered view, or using multiple cursors. A caret inside hidden syntax can fall back to the start of its block.

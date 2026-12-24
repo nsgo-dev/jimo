@@ -88,17 +88,17 @@ func highlightBlock(n *rich.Node) []rich.Decoration {
 func syntaxClass(t chroma.TokenType) string {
 	switch {
 	case t.InCategory(chroma.Comment):
-		return "text-[#647164]"
+		return codeComment
 	case t.InCategory(chroma.Keyword):
-		return "text-[#7836a8]"
+		return codeKeyword
 	case t.InSubCategory(chroma.LiteralString):
-		return "text-[#146843]"
+		return codeString
 	case t.InSubCategory(chroma.LiteralNumber):
-		return "text-[#a1420b]"
+		return codeNumber
 	case t.InSubCategory(chroma.NameFunction), t == chroma.NameBuiltin, t == chroma.NameClass:
-		return "text-[#1e54a0]"
+		return codeName
 	case t.InSubCategory(chroma.NameVariable), t == chroma.NameTag, t == chroma.NameAttribute:
-		return "text-[#9c3358]"
+		return codeVariable
 	}
 	return ""
 }

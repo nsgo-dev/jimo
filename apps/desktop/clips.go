@@ -373,7 +373,7 @@ func (w *workspace) clipCard(i int, c excerpt) core.Node {
 		ui.Checkbox{Text: m.Resolved(), TestID: id + "resolved", Checked: func() bool { return c.resolved }, OnChange: func(v bool) { w.clips.items[i].resolved = v; w.clipsChanged() }},
 	}
 	if w.clips.stale[i] {
-		parts = append(parts, core.Text{Content: m.Stale(), Style: caption.Merge(core.Style{Color: core.RGB(0x994516)})})
+		parts = append(parts, core.Text{Content: m.Stale(), Style: caption.Merge(core.Style{Color: stale})})
 		if c.sectionKey != [32]byte{} || c.rowKey != [32]byte{} {
 			parts = append(parts, ui.Button{TestID: id + "update", Text: c.latestLabel(m) + "…", Variant: ui.ButtonSecondary, OnPress: func() { w.compareSection(i, c) }})
 		}

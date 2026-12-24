@@ -10,7 +10,6 @@ import (
 
 	"github.com/nsgo-dev/nsgo/base/editor"
 	"github.com/nsgo-dev/nsgo/core"
-	"github.com/nsgo-dev/nsgo/ui"
 )
 
 // Keep selection painting independent of the lazy list and raster lifetime.
@@ -32,7 +31,7 @@ func (p *pageReader) highlight(index int) core.Node {
 					Width: core.Pct(100), Height: core.Pct(100), PointerEvents: core.PointerEventsNone,
 				},
 				Draw: func(d *core.Drawing, size core.Size) {
-					d.SetFillColor(ui.Alpha(accent, 0.26))
+					d.SetFillColor(pageMark)
 					w, h := float32(size.Width), float32(size.Height)
 					for _, b := range s.Boxes {
 						d.FillRect(float32(b.X)*w, float32(b.Y)*h, float32(b.Width)*w, float32(b.Height)*h)
