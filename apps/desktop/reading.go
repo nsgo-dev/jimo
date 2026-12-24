@@ -59,7 +59,10 @@ func (w *workspace) goBack() {
 		w.history = w.history[:i]
 		w.jump(loc.line)
 	}
-	if loc.path == w.file.path {
+	if o := w.showElsewhere(loc.path); o != nil {
+		w.history = w.history[:i]
+		o.jump(loc.line)
+	} else if loc.path == w.file.path {
 		run()
 	} else {
 		w.guard(run)
@@ -106,19 +109,10 @@ func (w *workspace) follow(u *url.URL) {
 			}
 			src = d.original
 		}
-		line := 0
-		if u.Fragment != "" {
-			entries := sections(src)
-			var titles []string
-			for _, h := range entries {
-				titles = append(titles, h.title)
-			}
-			index := resolveID(headingIDs(titles), u.Fragment)
-			if index < 0 {
-				w.message(w.msg().TargetMissing())
-				return
-			}
-			line = entries[index].line
+		line, ok := fragmentLine(src, u.Fragment)
+		if !ok {
+			w.message(w.msg().TargetMissing())
+			return
 		}
 		w.history = append(w.history, loc)
 		if path != w.file.path {
@@ -126,47 +120,75 @@ func (w *workspace) follow(u *url.URL) {
 		}
 		w.jump(line)
 	}
-	if path != w.file.path {
+	if o := w.showElsewhere(path); o != nil {
+		if line, ok := fragmentLine(o.value(), u.Fragment); !ok {
+			o.message(o.msg().TargetMissing())
+		} else if u.Fragment != "" {
+			o.jump(line)
+		}
+	} else if path != w.file.path {
 		w.guard(run)
 	} else {
 		run()
 	}
 }
 
-func (w *workspace) visitClip(c excerpt) {
-	show := func() {
-		if w.file.format != c.format {
-			w.message(w.msg().Stale())
-			return
-		}
-		if c.format != mdFormat {
-			w.visitLiteral(c)
-			return
-		}
-		if src := w.value(); textHash(src) != c.version {
-			w.message(w.msg().Stale())
-			if moved, ok := c.refreshed(src); ok {
-				c.line = moved.line
-			}
-			w.jump(c.line)
-			return
-		}
-		if !w.source.GetUntracked() && c.from > 0 && c.to <= w.rich.State().Doc.Content.Size {
-			w.rich.selectRange(c.from, c.to)
-			w.rich.Focus()
-		} else {
-			w.jump(c.line)
-		}
+func fragmentLine(src, fragment string) (int, bool) {
+	if fragment == "" {
+		return 0, true
 	}
+	entries := sections(src)
+	var titles []string
+	for _, h := range entries {
+		titles = append(titles, h.title)
+	}
+	index := resolveID(headingIDs(titles), fragment)
+	if index < 0 {
+		return 0, false
+	}
+	return entries[index].line, true
+}
+
+// showClip highlights a clip in the window that holds its source.
+func (w *workspace) showClip(c excerpt) {
+	if w.file.format != c.format {
+		w.message(w.msg().Stale())
+		return
+	}
+	if c.format != mdFormat {
+		w.visitLiteral(c)
+		return
+	}
+	if src := w.value(); textHash(src) != c.version {
+		w.message(w.msg().Stale())
+		if moved, ok := c.refreshed(src); ok {
+			c.line = moved.line
+		}
+		w.jump(c.line)
+		return
+	}
+	if !w.source.GetUntracked() && c.from > 0 && c.to <= w.rich.State().Doc.Content.Size {
+		w.rich.selectRange(c.from, c.to)
+		w.rich.Focus()
+	} else {
+		w.jump(c.line)
+	}
+}
+
+func (w *workspace) visitClip(c excerpt) {
 	if w.ownsClip(c) {
-		show()
+		w.showClip(c)
 		return
 	}
 	if c.path == "" {
 		w.message(w.msg().SourceGone())
 		return
 	}
-	w.guard(func() { w.openPath(c.path, show) })
+	if o := w.showElsewhere(c.path); o != nil {
+		o.showClip(c)
+		return
+	}
+	w.guard(func() { w.openPath(c.path, func() { w.showClip(c) }) })
 }
 
 func (w *workspace) pasteDocument() {

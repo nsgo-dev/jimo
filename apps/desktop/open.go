@@ -24,9 +24,10 @@ func (w *workspace) receiveFiles(paths []string) {
 			continue
 		}
 		if samePath(w.file.path, path) {
-			if win := w.cx.CurrentWindow(); win != nil {
-				win.Focus()
-			}
+			w.raise()
+			continue
+		}
+		if w.showElsewhere(path) != nil {
 			continue
 		}
 		queue = append(queue, path)
@@ -43,7 +44,7 @@ func (w *workspace) nextFile() {
 	}
 	path := queue[0]
 	w.inbox.Set(queue[1:])
-	w.guard(func() { w.open(path) })
+	w.openRecent(path)
 }
 func (w *workspace) inboxBar(*core.Scope) core.Node {
 	q := w.inbox.Get()
@@ -57,9 +58,21 @@ func (w *workspace) inboxBar(*core.Scope) core.Node {
 }
 
 func (w *workspace) open(path string) { w.openPath(path, nil) }
+
+// openRecent looks for another window before asking about this draft.
+func (w *workspace) openRecent(path string) {
+	if w.showElsewhere(path) == nil {
+		w.guard(func() { w.open(path) })
+	}
+}
 func (w *workspace) openPath(path string, after func()) {
+	if w.showElsewhere(path) != nil {
+		return
+	}
 	id, version := w.origin, w.generation
+	w.opening = path
 	ready := func(d document, err error) {
+		w.opening = ""
 		if id != w.origin || version != w.generation {
 			return
 		}
@@ -86,6 +99,12 @@ func (w *workspace) openPath(path string, after func()) {
 	}()
 }
 func (w *workspace) acceptDocument(d document, p *pageReader, after func()) {
+	if w.showElsewhere(d.path) != nil {
+		if p != nil {
+			p.close()
+		}
+		return
+	}
 	w.history = nil
 	w.install(d, false, p)
 	id := w.origin
@@ -107,6 +126,7 @@ func (w *workspace) preparePDF(d document, password string, after func()) {
 	id, version := w.origin, w.generation
 	ctx, cancel := context.WithCancel(w.ctx)
 	w.pending = true
+	w.opening = d.path
 	go func() {
 		doc, err := pages.Open(d.disk, password)
 		var toc []pages.Bookmark
@@ -116,6 +136,7 @@ func (w *workspace) preparePDF(d document, password string, after func()) {
 		}
 		w.cx.Post(func() {
 			w.pending = false
+			w.opening = ""
 			if id != w.origin || version != w.generation || ctx.Err() != nil {
 				cancel()
 				return

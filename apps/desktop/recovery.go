@@ -341,6 +341,7 @@ func (w *workspace) rememberFile() {
 	if err := w.cx.Storage().SetItem(recentKey, string(data)); err != nil {
 		w.message(err.Error())
 	}
+	bump(w.desk.recents)
 }
 
 // A renamed file keeps its place in the list under the new name.
@@ -374,7 +375,7 @@ func (w *workspace) recentMenu() core.Node {
 			}
 			for _, path := range w.recentPaths() {
 				if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() {
-					items = append(items, ui.MenuItem{Text: filepath.Base(path) + "   ·   " + filepath.Base(filepath.Dir(path)), OnSelect: func() { w.guard(func() { w.open(path) }) }})
+					items = append(items, ui.MenuItem{Text: filepath.Base(path) + "   ·   " + filepath.Base(filepath.Dir(path)), OnSelect: func() { w.openRecent(path) }})
 				}
 			}
 			if len(items) == 0 {

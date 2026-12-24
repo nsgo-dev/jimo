@@ -94,7 +94,9 @@ func readRelease(status int, body io.Reader) (release, error) {
 // NSGo's updater owns both timing and presentation on direct builds. The page
 // checker has no installation privileges and never downloads an installer.
 type updateChecks struct {
-	cx        *core.Scope
+	cx *core.Scope
+	// window is where alerts belong.
+	window    func() *core.Scope
 	lookup    releaseLookup
 	native    bool
 	auto      *core.Signal[bool]
@@ -114,7 +116,7 @@ func newUpdateChecks(cx *core.Scope, lookup releaseLookup) *updateChecks {
 	if lookup == nil {
 		return nil
 	}
-	u := &updateChecks{cx: cx, ctx: cx.Context(), lookup: lookup, available: core.NewSignal(cx, release{})}
+	u := &updateChecks{cx: cx, window: func() *core.Scope { return cx }, ctx: cx.Context(), lookup: lookup, available: core.NewSignal(cx, release{})}
 	store := cx.Storage()
 	pref, saved := store.GetItem(automaticKey)
 	switch updater.CapabilityOf(cx).Managed {
@@ -252,20 +254,20 @@ func (u *updateChecks) check(manual bool) {
 
 func (u *updateChecks) failed() {
 	m := messages.For(u.cx)
-	u.cx.ShowAlert(core.AlertConfig{Title: m.UpdateError(), Message: m.UpdateErrorMessage(), Actions: []core.AlertAction{{Label: m.Ok()}}}, func(int) {})
+	u.window().ShowAlert(core.AlertConfig{Title: m.UpdateError(), Message: m.UpdateErrorMessage(), Actions: []core.AlertAction{{Label: m.Ok()}}}, func(int) {})
 }
 
 func (u *updateChecks) show(r release) {
 	m, name := messages.For(u.cx), locales.AppName(u.cx)
 	if r.Tag == "" {
-		u.cx.ShowAlert(core.AlertConfig{Title: m.UpToDate(), Message: m.UpToDateMessage(name, version), Actions: []core.AlertAction{{Label: m.Ok()}}}, func(int) {})
+		u.window().ShowAlert(core.AlertConfig{Title: m.UpToDate(), Message: m.UpToDateMessage(name, version), Actions: []core.AlertAction{{Label: m.Ok()}}}, func(int) {})
 		return
 	}
 	body := m.UpdateAvailableMessage(name, strings.TrimPrefix(r.Tag, "v"), version)
 	if r.Notes != "" {
 		body += "\n\n" + r.Notes
 	}
-	u.cx.ShowAlert(core.AlertConfig{Title: m.UpdateAvailable(name), Message: body, Cancelable: true, Actions: []core.AlertAction{{Label: m.OpenPage()}, {Label: m.Later(), Role: core.AlertCancel}}}, func(i int) {
+	u.window().ShowAlert(core.AlertConfig{Title: m.UpdateAvailable(name), Message: body, Cancelable: true, Actions: []core.AlertAction{{Label: m.OpenPage()}, {Label: m.Later(), Role: core.AlertCancel}}}, func(i int) {
 		if i == 0 {
 			u.cx.OpenURL(releaseURL+r.Tag, func(ok bool) {
 				if !ok {

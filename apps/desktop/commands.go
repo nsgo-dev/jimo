@@ -28,6 +28,7 @@ const (
 	cmdFit      commandID = "pdf.fit"
 	cmdZoomIn   commandID = "pdf.zoomIn"
 	cmdZoomOut  commandID = "pdf.zoomOut"
+	cmdWindow   commandID = "window.new"
 	cmdReveal   commandID = "document.reveal"
 	cmdCopyPath commandID = "document.copyPath"
 	cmdRename   commandID = "document.rename"
@@ -61,6 +62,7 @@ func (w *workspace) commands() []command {
 		{"document.new", fileGroup, "mod+n", m.NewFile() + " · Markdown", w.newFile},
 		{cmdNewText, fileGroup, "", m.NewFile() + " · " + m.PlainText(), func() { w.newDraft(plain) }},
 		{"latex.new", fileGroup, "", m.NewFile() + " · LaTeX", func() { w.newDraft(latex) }},
+		{cmdWindow, fileGroup, "mod+shift+n", m.NewWindow(), func() { w.desk.open("") }},
 		{"document.open", fileGroup, "mod+o", m.Open(), w.pick},
 		{"document.paste", fileGroup, "", m.PasteDocument(), w.pasteDocument},
 		{cmdSave, fileGroup, "mod+s", m.Save(), func() { w.write(false, nil) }},
@@ -149,11 +151,17 @@ func (w *workspace) supported(id commandID) bool {
 		return w.hasFileManager()
 	case cmdSaveAs:
 		return w.file.format.writable()
+	case cmdWindow:
+		return w.desk.canOpen()
 	}
 	return slices.Contains(w.file.format.provider().commands, id)
 }
 
 func (w *workspace) resolve(c command, target foreground) func() {
+	if c.id == cmdWindow && w.desk.canOpen() {
+		// It touches nothing here, so a dialog need not block it.
+		return c.run
+	}
 	if target.blocked {
 		return nil
 	}
@@ -216,7 +224,7 @@ func (w *workspace) resolve(c command, target foreground) func() {
 	return c.run
 }
 func (w *workspace) dispatch(c command, target foreground) {
-	if w.pending || target != w.front() {
+	if w.pending && c.id != cmdWindow || target != w.front() {
 		return
 	}
 	if action := w.resolve(c, target); action != nil {
@@ -234,95 +242,117 @@ func (w *workspace) run(id commandID) {
 func (w *workspace) action(id commandID) func() { return func() { w.run(id) } }
 
 func (w *workspace) bindMenu() {
-	w.cx.Effect(func() {
-		w.cx.Env().Language()
-		w.mountBinding.Get()
-		w.mount.Get()
-		w.source.Get()
-		w.focus.Get()
-		w.typewriter.Get()
-		w.wrap.Get()
-		w.sidebar.Get()
-		w.preview.Get()
-		w.printing.Get()
-		w.clips.revision.Get()
-		w.clips.reviewing.Get()
-		w.clips.updating.Get()
-		w.linking.Get()
-		w.reader.Get()
-		w.choosingLanguage.Get()
-		w.goLine.Get()
-		w.renaming.Get()
-		w.textScale.Get()
-		w.unlock.Get()
-		w.comparing.Get()
-		w.missing.Get()
-		if w.file.format != mdFormat {
-			w.revision.Get()
-		}
-		if w.pages != nil {
-			w.pages.nav.Get()
-			w.pages.revision.Get()
-		}
-		target := w.front()
-		m := w.msg()
-		groups := []desktop.MenuItem{{Label: m.File()}, {Label: m.Edit()}, {Label: m.View()}, {Label: m.Clips()}}
-		groups[editGroup].Items = w.editMenu(target)
-		for _, c := range w.commands() {
-			if !w.supported(c.id) && !(target.copy != nil && (c.id == cmdSaveAs || c.id == cmdCopy)) {
-				continue
-			}
-			item := desktop.MenuItem{Label: c.label, Shortcut: c.key, Disabled: w.resolve(c, target) == nil, OnSelect: func() { w.dispatch(c, target) }}
-			switch c.id {
-			case cmdSave:
-				if target.proof != nil {
-					item.Label = m.SavePdf()
-				} else if target.copy != nil {
-					item.Label = m.Clips() + " · " + m.SaveAs()
-				}
-			case "markdown.source":
-				item.Checkable = true
-				item.Checked = w.source.Get()
-			case "view.focus":
-				item.Checkable = true
-				item.Checked = w.focus.Get()
-			case "markdown.typewriter":
-				item.Checkable = true
-				item.Checked = w.typewriter.Get()
-			case cmdWrap:
-				item.Checkable = true
-				item.Checked = w.wrap.Get()
-			}
-			g := &groups[c.group]
-			g.Items = append(g.Items, item)
-			if c.id == "document.open" {
-				var recent []desktop.MenuItem
-				for _, path := range w.recentPaths() {
-					recent = append(recent, desktop.MenuItem{Label: filepath.Base(path) + " · " + filepath.Base(filepath.Dir(path)), OnSelect: func() {
-						if w.front() == target && w.resolve(c, target) != nil {
-							w.guard(func() { w.open(path) })
-						}
-					}})
-				}
-				if len(recent) > 0 {
-					g.Items = append(g.Items, desktop.MenuItem{Label: m.RecentFiles(), Items: recent, Disabled: item.Disabled})
+	if w.desk.oneMenu() {
+		return
+	}
+	w.cx.Effect(func() { desktop.SetApplicationMenu(w.cx, w.menu()) })
+}
+
+// owned drops a choice that arrives after the user moved to another window.
+// What the choice starts lives as long as its window.
+func (w *workspace) owned(items []desktop.MenuItem) []desktop.MenuItem {
+	for i := range items {
+		w.owned(items[i].Items)
+		if run := items[i].OnSelect; run != nil {
+			items[i].OnSelect = func() {
+				if w.ctx.Err() == nil && (!w.desk.oneMenu() || w.desk.active.GetUntracked() == w) {
+					w.cx.Run(run)
 				}
 			}
 		}
-		app := []desktop.MenuItem{{Role: desktop.MenuAbout}}
-		app = append(app, w.updateMenu(target)...)
-		app = append(app, w.installerMenu(target)...)
-		app = append(app, desktop.MenuItem{Label: m.Language(), Disabled: target.blocked || target.proof != nil || target.copy != nil, OnSelect: func() {
-			if target == w.front() && !w.pending {
-				w.choosingLanguage.Set(true)
+	}
+	return items
+}
+
+func (w *workspace) menu() []desktop.MenuItem {
+	w.desk.recents.Get()
+	w.cx.Env().Language()
+	w.mountBinding.Get()
+	w.mount.Get()
+	w.source.Get()
+	w.focus.Get()
+	w.typewriter.Get()
+	w.wrap.Get()
+	w.sidebar.Get()
+	w.preview.Get()
+	w.printing.Get()
+	w.clips.revision.Get()
+	w.clips.reviewing.Get()
+	w.clips.updating.Get()
+	w.linking.Get()
+	w.reader.Get()
+	w.choosingLanguage.Get()
+	w.goLine.Get()
+	w.renaming.Get()
+	w.textScale.Get()
+	w.unlock.Get()
+	w.comparing.Get()
+	w.missing.Get()
+	if w.file.format != mdFormat {
+		w.revision.Get()
+	}
+	if w.pages != nil {
+		w.pages.nav.Get()
+		w.pages.revision.Get()
+	}
+	target := w.front()
+	m := w.msg()
+	groups := []desktop.MenuItem{{Label: m.File()}, {Label: m.Edit()}, {Label: m.View()}, {Label: m.Clips()}}
+	groups[editGroup].Items = w.editMenu(target)
+	for _, c := range w.commands() {
+		if !w.supported(c.id) && !(target.copy != nil && (c.id == cmdSaveAs || c.id == cmdCopy)) {
+			continue
+		}
+		item := desktop.MenuItem{Label: c.label, Shortcut: c.key, Disabled: w.resolve(c, target) == nil, OnSelect: func() { w.dispatch(c, target) }}
+		switch c.id {
+		case cmdSave:
+			if target.proof != nil {
+				item.Label = m.SavePdf()
+			} else if target.copy != nil {
+				item.Label = m.Clips() + " · " + m.SaveAs()
 			}
-		}})
-		app = append(app, []desktop.MenuItem{{Separator: true}, {Role: desktop.MenuServices}, {Role: desktop.MenuHide}, {Role: desktop.MenuHideOthers}, {Role: desktop.MenuShowAll}, {Separator: true}, {Role: desktop.MenuQuit}}...)
-		items := []desktop.MenuItem{{Label: "Jimo", Items: app}}
-		items = append(items, groups...)
-		items = append(items, desktop.MenuItem{Role: desktop.MenuWindowMenu, Items: []desktop.MenuItem{{Role: desktop.MenuMinimize}, {Role: desktop.MenuZoom}, {Role: desktop.MenuToggleFullScreen}, {Role: desktop.MenuBringAllToFront}}}, desktop.MenuItem{Role: desktop.MenuHelpMenu})
-		desktop.SetApplicationMenu(w.cx, items)
-	})
+		case "markdown.source":
+			item.Checkable = true
+			item.Checked = w.source.Get()
+		case "view.focus":
+			item.Checkable = true
+			item.Checked = w.focus.Get()
+		case "markdown.typewriter":
+			item.Checkable = true
+			item.Checked = w.typewriter.Get()
+		case cmdWrap:
+			item.Checkable = true
+			item.Checked = w.wrap.Get()
+		}
+		g := &groups[c.group]
+		g.Items = append(g.Items, item)
+		if c.id == "document.open" {
+			var recent []desktop.MenuItem
+			for _, path := range w.recentPaths() {
+				recent = append(recent, desktop.MenuItem{Label: filepath.Base(path) + " · " + filepath.Base(filepath.Dir(path)), OnSelect: func() {
+					if w.front() == target && w.resolve(c, target) != nil {
+						w.openRecent(path)
+					}
+				}})
+			}
+			if len(recent) > 0 {
+				g.Items = append(g.Items, desktop.MenuItem{Label: m.RecentFiles(), Items: recent, Disabled: item.Disabled})
+			}
+		}
+	}
+	app := []desktop.MenuItem{{Role: desktop.MenuAbout}}
+	app = append(app, w.updateMenu(target)...)
+	app = append(app, w.installerMenu(target)...)
+	app = append(app, desktop.MenuItem{Label: m.Language(), Disabled: target.blocked || target.proof != nil || target.copy != nil, OnSelect: func() {
+		if target == w.front() && !w.pending {
+			w.choosingLanguage.Set(true)
+		}
+	}})
+	app = append(app, []desktop.MenuItem{{Separator: true}, {Role: desktop.MenuServices}, {Role: desktop.MenuHide}, {Role: desktop.MenuHideOthers}, {Role: desktop.MenuShowAll}, {Separator: true}, {Role: desktop.MenuQuit}}...)
+	items := []desktop.MenuItem{{Label: "Jimo", Items: app}}
+	items = append(items, groups...)
+	items = append(items, desktop.MenuItem{Role: desktop.MenuWindowMenu, Items: []desktop.MenuItem{{Role: desktop.MenuMinimize}, {Role: desktop.MenuZoom}, {Role: desktop.MenuToggleFullScreen}, {Role: desktop.MenuBringAllToFront}}}, desktop.MenuItem{Role: desktop.MenuHelpMenu})
+	return w.owned(items)
 }
 
 // Native text fields (including search and notes) get first refusal.

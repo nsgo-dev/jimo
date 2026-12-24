@@ -191,31 +191,23 @@ func (w *workspace) rename(input string) error {
 	}
 	// Clips find their source by path. Taking over a name that other clips
 	// still cite would let this document answer for them.
-	for _, c := range w.clips.items {
-		if c.path != from && strings.EqualFold(c.path, to) {
-			return issue(locales.Messages.NameTaken)
+	for _, o := range w.desk.windows {
+		for _, c := range o.clips.items {
+			if c.path != from && strings.EqualFold(c.path, to) {
+				return issue(locales.Messages.NameTaken)
+			}
 		}
+	}
+	if w.desk.holder(to, w) != nil {
+		return issue(locales.Messages.NameTaken)
 	}
 	if err := renameFile(from, to); err != nil {
 		return err
 	}
 	w.cancelProof()
 	w.file.path = to
-	for i := range w.clips.items {
-		if c := &w.clips.items[i]; c.path == from {
-			c.path, c.name = to, filepath.Base(to)
-		}
-	}
-	for i := range w.history {
-		if w.history[i].path == from {
-			w.history[i].path = to
-		}
-	}
-	if c := w.change.GetUntracked(); c != nil && c.incoming.path == from {
-		c.incoming.path = to
-	}
+	w.desk.renamed(from, to)
 	w.replaceRecent(from)
-	bump(w.clips.revision)
 	bump(w.mountBinding)
 	bump(w.content)
 	return nil

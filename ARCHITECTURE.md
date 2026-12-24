@@ -20,6 +20,9 @@ Jimo is one Go binary that is both a native NSGo editor and a command-line tool,
 - A format provider in `formats.go` decodes and, only when it can preserve the original, encodes a document. Decoding stays independent of the window.
 - The host owns dialogs, destination checks, disk-change detection, recovery and the clips notebook. File associations live in `nsgo.yaml`, and `TestFormatAssociations` keeps them in sync.
 - Format IDs are persisted in recovery drafts; never renumber them.
+- `desk.go` owns what the process has only one of: file and quit events, update checks, the UI language and, on macOS, the menu bar. It outlives every window. A window must not register app-wide handlers or send the shared menu itself.
+- NSGo shows the menu sent last, whichever macOS window is in use, so the desk follows the main window through AppKit. The headless tests cannot see this. Run `TestNativeWindowMenus` with `JIMO_TEST_ACTIVATE=1` after changing it; the test takes the focus.
+- A path belongs to one window at a time. Ask the desk before opening, saving over or renaming to a path.
 - `commands.go` owns command labels, shortcuts, visibility, target resolution and native menus. A stale callback must check that its window and document are still in front.
 - `internal/word` has no way to save a document, and the Word and PDF readers never fetch external parts or follow external links.
 - Positions cross three units: editors use UTF-16, Goldmark uses bytes, and recovery stores UTF-8 Markdown byte ranges so drafts survive editor changes.
@@ -32,11 +35,13 @@ Jimo is one Go binary that is both a native NSGo editor and a command-line tool,
 
 ## Core flows
 
-**Launch.** `runCLI` parses arguments. Opening a file hands its path to a running editor; piped input, `--line`, `--wait`, `--format` and presentation flags start a separate instance instead because a file handoff cannot carry them. Further files arriving at a window queue until the user opens or dismisses each.
+**Launch.** `runCLI` parses arguments. Opening a file hands its path to a running editor, which shows it in its own window; piped input, `--line`, `--wait`, `--format` and presentation flags start a separate instance instead because a file handoff cannot carry them. Files chosen or dropped together in one window queue until the user opens or dismisses each.
 
 **Editing.** The rendered editor and source editor share one Markdown byte buffer and one undo history. Switching views maps the selection to the same occurrence or stays in the current view when it cannot.
 
 **Export.** `typeset.go` renders HTML, `preflight.go` measures it at the printable width, Chrome prints it, and `glyphs.go` checks the PDF for missing glyphs before the file is written.
+
+**Quit.** The desk settles one unfinished window, closes it and requests the quit again, so work started while another window was asking is not missed.
 
 **Updates.** On macOS the app checks for new releases daily; [Releases and updates](docs/architecture/releases.md) explains the two update paths.
 
