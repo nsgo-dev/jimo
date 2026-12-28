@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Značke"
   ratingValue: "{value} od {max} zvjezdica"
   listResults: "Rezultati: {n, number}"
+  sheetGrabber: "Veličina ploče"
+  editCut: "Izreži"
+  editCopy: "Kopiraj"
+  editPaste: "Zalijepi"
+  editSelectAll: "Odaberi sve"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Napomena"
   alertTip: "Savjet"

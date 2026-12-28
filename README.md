@@ -84,7 +84,7 @@ With the [NSGo CLI](https://github.com/nsgo-dev/nsgo) at the version in `go.mod`
 
 ```sh
 nsgo test -target macos ./apps/desktop
-nsgo build -target macos_universal -output "$PWD/dist" ./apps/desktop
+nsgo build -target macos_universal -sign - -output "$PWD/dist" ./apps/desktop
 ```
 
 The website needs Node.js 26 and pnpm 12.3.4. Run `pnpm install --frozen-lockfile` at the root, then `pnpm dev` to serve it, `pnpm test` to run all Go and website checks and `pnpm build` to build both apps.

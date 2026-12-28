@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Bendera"
   ratingValue: "Nilai {value} daripada {max} bintang"
   listResults: "Hasil: {n, number}"
+  sheetGrabber: "Saiz panel"
+  editCut: "Potong"
+  editCopy: "Salin"
+  editPaste: "Tampal"
+  editSelectAll: "Pilih semua"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Nota"
   alertTip: "Tips"

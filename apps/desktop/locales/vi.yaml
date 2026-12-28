@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Cờ"
   ratingValue: "{value} trên {max} sao"
   listResults: "{n, plural, =0 {Không có kết quả} other {# kết quả}}"
+  sheetGrabber: "Kích thước bảng"
+  editCut: "Cắt"
+  editCopy: "Sao chép"
+  editPaste: "Dán"
+  editSelectAll: "Chọn tất cả"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Ghi chú"
   alertTip: "Mẹo"

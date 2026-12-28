@@ -107,7 +107,7 @@ func languageRow(e base.CommandEntry) core.Node {
 	lang := e.ID
 	if e.ID == useSystem {
 		lang = ""
-		content = append(content, ui.Icon(lucide.Monitor, 16, func() core.Color { return muted }))
+		content = append(content, core.Icon{SVGFunc: lucide.Monitor, Style: core.Style{Width: core.Pt(16), Height: core.Pt(16), Color: muted}})
 	}
 	content = append(content, core.Text{Content: e.Label, MaxLines: 1,
 		Style: core.Style{Language: lang, WritingDirection: core.WritingAuto, FontSize: 15, LineHeight: 22, Color: ink}},
@@ -116,7 +116,7 @@ func languageRow(e base.CommandEntry) core.Node {
 		content = append(content, core.Text{Content: e.ID, Style: caption.Merge(core.Style{WritingDirection: core.WritingLTR})})
 	}
 	if e.Checked {
-		content = append(content, ui.Icon(lucide.Check, 16, func() core.Color { return accent }))
+		content = append(content, core.Icon{SVGFunc: lucide.Check, Style: core.Style{Width: core.Pt(16), Height: core.Pt(16), Color: accent}})
 	} else {
 		content = append(content, core.View{Style: core.Style{Width: core.Pt(16)}})
 	}

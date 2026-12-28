@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "ธง"
   ratingValue: "คะแนน {value} จาก {max} ดาว"
   listResults: "ผลลัพธ์: {n, number}"
+  sheetGrabber: "ขนาดแผง"
+  editCut: "ตัด"
+  editCopy: "คัดลอก"
+  editPaste: "วาง"
+  editSelectAll: "เลือกทั้งหมด"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "หมายเหตุ"
   alertTip: "คำแนะนำ"

@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Címerek"
   ratingValue: "{value} csillagból {max}"
   listResults: "Eredmények: {n, number}"
+  sheetGrabber: "Panel mérete"
+  editCut: "Kivágás"
+  editCopy: "Másolás"
+  editPaste: "Beillesztés"
+  editSelectAll: "Összes kijelölése"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Megjegyzés"
   alertTip: "Tipp"

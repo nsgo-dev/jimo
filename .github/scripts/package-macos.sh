@@ -40,6 +40,9 @@ if [[ ${1:-} == --sign ]]; then
   (umask 077; printf '%s' "$APPSTORE_API_KEY_P8" | base64 --decode > "$NSGO_NOTARY_KEY")
   unset MACOS_CERTIFICATE MACOS_CERTIFICATE_PASSWORD APPSTORE_API_KEY_P8
   build+=(-sign "$identity")
+else
+  # NSGo leaves the app unsigned by default, which the codesign check below rejects.
+  build+=(-sign -)
 fi
 
 "${build[@]}" ./apps/desktop

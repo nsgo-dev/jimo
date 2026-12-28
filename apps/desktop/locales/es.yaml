@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Banderas"
   ratingValue: "{value} de {max} estrellas"
   listResults: "{n, plural, =0 {Sin resultados} one {# resultado} other {# resultados}}"
+  sheetGrabber: "Tamaño del panel"
+  editCut: "Cortar"
+  editCopy: "Copiar"
+  editPaste: "Pegar"
+  editSelectAll: "Seleccionar todo"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Nota"
   alertTip: "Consejo"

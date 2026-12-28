@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "پرچم"
   ratingValue: "{value} ستاروں میں سے {max}"
   listResults: "نتیجہ: {n, number}"
+  sheetGrabber: "پینل کا سائز"
+  editCut: "کاٹیں"
+  editCopy: "کاپی کریں"
+  editPaste: "چسپاں کریں"
+  editSelectAll: "سب منتخب کریں"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "نوٹ"
   alertTip: "تجویز"

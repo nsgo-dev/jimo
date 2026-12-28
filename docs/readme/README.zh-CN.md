@@ -84,7 +84,7 @@ go build -o dist/jimo ./apps/desktop
 
 ```sh
 nsgo test -target macos ./apps/desktop
-nsgo build -target macos_universal -output "$PWD/dist" ./apps/desktop
+nsgo build -target macos_universal -sign - -output "$PWD/dist" ./apps/desktop
 ```
 
 网站需要 Node.js 26 和 pnpm 12.3.4。在根目录运行 `pnpm install --frozen-lockfile`，然后用 `pnpm dev` 启动网站，`pnpm test` 运行全部 Go 和网站检查，`pnpm build` 构建两个应用。

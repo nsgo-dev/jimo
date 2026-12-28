@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "ચિહ્ન"
   ratingValue: "{value} {max} તારાઓમાં"
   listResults: "ફળ: {n, number}"
+  sheetGrabber: "પેનલનું કદ"
+  editCut: "કાપો"
+  editCopy: "કોપી કરો"
+  editPaste: "પેસ્ટ કરો"
+  editSelectAll: "બધું પસંદ કરો"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "નોંધ"
   alertTip: "તિપ્પણી"

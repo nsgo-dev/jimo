@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "পতাকা"
   ratingValue: "{value}টি {max} তারার মধ্যে"
   listResults: "ফলাফল: {n, number}"
+  sheetGrabber: "প্যানেলের আকার"
+  editCut: "কাটুন"
+  editCopy: "কপি করুন"
+  editPaste: "পেস্ট করুন"
+  editSelectAll: "সব নির্বাচন করুন"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "নোট"
   alertTip: "টিপ"

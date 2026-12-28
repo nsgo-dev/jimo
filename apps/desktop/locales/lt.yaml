@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Vėliavos"
   ratingValue: "{value} žvaigždžių iš {max}"
   listResults: "Rezultatai: {n, number}"
+  sheetGrabber: "Skydelio dydis"
+  editCut: "Iškirpti"
+  editCopy: "Kopijuoti"
+  editPaste: "Įklijuoti"
+  editSelectAll: "Pasirinkti viską"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Pastaba"
   alertTip: "Patarimas"

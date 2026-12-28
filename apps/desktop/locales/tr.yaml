@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Bayraklar"
   ratingValue: "{value} yıldızdan {max} yıldız"
   listResults: "Sonuçlar: {n, number}"
+  sheetGrabber: "Panel boyutu"
+  editCut: "Kes"
+  editCopy: "Kopyala"
+  editPaste: "Yapıştır"
+  editSelectAll: "Tümünü Seç"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Not"
   alertTip: "İpucu"

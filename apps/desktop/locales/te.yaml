@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "చిహ్నాలు"
   ratingValue: "{max} నక్షత్రాలకు {value}"
   listResults: "ఫలితాలు: {n, number}"
+  sheetGrabber: "ప్యానెల్ పరిమాణం"
+  editCut: "కత్తిరించు"
+  editCopy: "కాపీ చేయండి"
+  editPaste: "అతికించు"
+  editSelectAll: "అన్నీ ఎంచుకో"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "గమనిక"
   alertTip: "సూచన"

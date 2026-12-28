@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "דגלים"
   ratingValue: "{value} מתוך {max} כוכבים"
   listResults: "תוצאות: {n, number}"
+  sheetGrabber: "גודל החלונית"
+  editCut: "גזירה"
+  editCopy: "העתק"
+  editPaste: "הדבקה"
+  editSelectAll: "בחירת הכול"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "הערה"
   alertTip: "טיפ"

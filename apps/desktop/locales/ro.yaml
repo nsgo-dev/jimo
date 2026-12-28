@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Drapele"
   ratingValue: "{value} din {max} stele"
   listResults: "Resultate: {n, number}"
+  sheetGrabber: "Dimensiunea panoului"
+  editCut: "Decupează"
+  editCopy: "Copiază"
+  editPaste: "Lipește"
+  editSelectAll: "Selectează tot"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Notă"
   alertTip: "Sfat"

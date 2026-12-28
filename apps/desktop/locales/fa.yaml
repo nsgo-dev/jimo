@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "پرچم‌ها"
   ratingValue: "{value} از {max} ستاره"
   listResults: "نتایج: {n, number}"
+  sheetGrabber: "اندازهٔ پنل"
+  editCut: "برش"
+  editCopy: "کپی"
+  editPaste: "چسباندن"
+  editSelectAll: "انتخاب همه"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "یادداشت"
   alertTip: "نکته"
