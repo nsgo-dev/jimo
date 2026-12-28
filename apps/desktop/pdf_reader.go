@@ -277,11 +277,12 @@ func (p *pageReader) controls() core.Node {
 		layer.Disabled = func() bool { return !p.canCopy() || p.image == nil || p.index == p.anchor && p.text == "" }
 		return core.View{Style: row, Children: []core.Node{
 			button("page-prev", m.PreviousPage(), lucide.ChevronLeft, cmdPageBack),
-			ui.Input{TestID: "page-number", Label: m.PageNumber(), DefaultValue: strconv.Itoa(p.index + 1), Style: core.Style{Width: core.Pt(56)}, OnSubmit: func(s string) {
+			// The field starts over with each page instead of keeping the last number.
+			core.View{TestID: fmt.Sprintf("page-number-%d", p.index), Children: []core.Node{ui.Input{TestID: "page-number", Label: m.PageNumber(), DefaultValue: strconv.Itoa(p.index + 1), Style: core.Style{Width: core.Pt(56)}, OnSubmit: func(s string) {
 				if n, err := strconv.Atoi(strings.TrimSpace(s)); err == nil && n > 0 {
 					p.request(n - 1)
 				}
-			}},
+			}}}},
 			core.Text{Content: fmt.Sprintf("/ %d", p.doc.Count()), Style: caption.Merge(core.Style{WritingDirection: core.WritingLTR})},
 			button("page-next", m.NextPage(), lucide.ChevronRight, cmdPageNext), divider(),
 			button("page-zoom-out", m.PageSmaller(), lucide.ZoomOut, cmdZoomOut),

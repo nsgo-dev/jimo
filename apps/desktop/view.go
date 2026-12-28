@@ -85,7 +85,7 @@ func (w *workspace) view() core.Node {
 			return core.Dynamic(func(cx *core.Scope) core.Node {
 				w.mountBinding.Get()
 				if w.file.format != mdFormat {
-					return phoneBar(cx, 50, w.documentToolbar(cx))
+					return w.identified("toolbar", core.Style{FlexShrink: core.NoShrink}, phoneBar(cx, 50, w.documentToolbar(cx)))
 				}
 				return w.toolbar(cx)
 			})
@@ -106,7 +106,10 @@ func (w *workspace) view() core.Node {
 				if !w.desk.oneMenu() {
 					w.desk.touch(w)
 				}
-			}, OnFocusOut: func() { w.editing.Set(false) }, Style: fill.Merge(core.Style{AlignItems: core.AlignCenter}), Children: []core.Node{core.Dynamic(w.canvas)}},
+			}, OnFocusOut: func() { w.editing.Set(false) }, Style: fill.Merge(core.Style{AlignItems: core.AlignCenter}), Children: []core.Node{core.Dynamic(func(cx *core.Scope) core.Node {
+				w.mount.Get()
+				return w.identified("document", core.Style{Width: core.Pct(100), Height: core.Pct(100), AlignItems: core.AlignCenter}, w.canvas(cx))
+			})}},
 		}},
 		phoneBar(w.cx, 34, w.status()),
 		w.passwordDialog(), w.lineDialog(), w.renameDialog(), w.linkDialog(),
@@ -273,8 +276,14 @@ func (w *workspace) outlinePane(cx *core.Scope) core.Node {
 		}}
 }
 
+// identified names what a Dynamic builds after the open document. NSGo hands
+// scroll offsets and typed text on to the next run's views, which would open
+// another document where the last one was left.
+func (w *workspace) identified(part string, style core.Style, content core.Node) core.Node {
+	return core.View{TestID: fmt.Sprintf("%s-%d", part, w.origin), Style: style, Children: []core.Node{content}}
+}
+
 func (w *workspace) canvas(cx *core.Scope) core.Node {
-	w.mount.Get()
 	panel := core.Style{Width: core.Pct(100), Height: core.Pct(100)}
 	if p := w.pages; p != nil {
 		// Keep keyboard focus mounted while a PDF page renders or changes scale.

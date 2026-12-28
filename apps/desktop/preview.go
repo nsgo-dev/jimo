@@ -213,7 +213,7 @@ func (w *workspace) pdfDialog() core.Node {
 			img := core.Image{Label: w.msg().PdfPage(), Source: core.ImageSource{Data: p.image}, ResizeMode: core.Contain, Style: core.Style{Width: core.Pct(100), Height: core.Pct(100)}}
 			if zoom.Get() {
 				img.Style = core.Style{Width: core.Pct(100), AspectRatio: p.layout.aspect(), FlexShrink: core.NoShrink}
-				return core.Scroll{Style: area, Children: []core.Node{img}}
+				return core.Scroll{TestID: fmt.Sprintf("pdf-page-%d", p.page), Style: area, Children: []core.Node{img}}
 			}
 			return core.View{Style: area, Children: []core.Node{img}}
 		})},
