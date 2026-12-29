@@ -296,7 +296,7 @@ func (w *workspace) recoverFile(path string) {
 				if c.Current && c.Path == "" {
 					origin = w.origin
 				}
-				w.clips.items = append(w.clips.items, excerpt{format: c.Format, from: c.From, to: c.To, title: c.Title, body: c.Body, path: c.Path, name: c.Name, note: c.Note, line: c.Line, version: c.Version, disk: c.Disk, sectionKey: c.SectionKey, rowKey: c.RowKey, archived: c.Archived, resolved: c.Resolved, excluded: c.Excluded, origin: origin})
+				w.clips.add(excerpt{format: c.Format, from: c.From, to: c.To, title: c.Title, body: c.Body, path: c.Path, name: c.Name, note: c.Note, line: c.Line, version: c.Version, disk: c.Disk, sectionKey: c.SectionKey, rowKey: c.RowKey, archived: c.Archived, resolved: c.Resolved, excluded: c.Excluded, origin: origin})
 			}
 			if len(d.Clips) > 0 {
 				w.clipsChanged()

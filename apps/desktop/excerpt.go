@@ -15,6 +15,8 @@ func writeBlock(doc, n *rich.Node) string {
 }
 
 type excerpt struct {
+	// id names the clip's card in its window. Drafts never store it.
+	id                                int
 	format                            formatID
 	title, body, path, name, note     string
 	line, from, to                    int

@@ -15,6 +15,7 @@ import (
 
 type notebook struct {
 	items             []excerpt
+	nextID            int
 	visible, headings *core.Signal[bool]
 	reviewing         *core.Signal[*clipDraft]
 	updating          *core.Signal[*clipUpdate]
@@ -31,6 +32,14 @@ func (n *notebook) included() int {
 		}
 	}
 	return count
+}
+
+// add gives c an ID no other clip of the window has had, so its card keeps the
+// focus to itself when the clips around it move or go.
+func (n *notebook) add(c excerpt) {
+	c.id = n.nextID
+	n.nextID++
+	n.items = append(n.items, c)
 }
 
 func newNotebook(cx *core.Scope) notebook {
@@ -242,7 +251,7 @@ func (w *workspace) addClip(scope clipScope) {
 			duplicate = true
 			continue
 		}
-		w.clips.items = append(w.clips.items, c)
+		w.clips.add(c)
 	}
 	if len(w.clips.items) == before {
 		if duplicate {
@@ -350,7 +359,8 @@ func (w *workspace) clipCard(i int, c excerpt) core.Node {
 			w.clipsChanged()
 		}
 	}
-	id := fmt.Sprintf("clip-%d-", i)
+	card := fmt.Sprintf("clip-%d", c.id)
+	id := card + "-"
 	var title core.Node
 	if c.title != "" {
 		title = core.Text{Content: c.title, MaxLines: 3, Style: caption.Merge(core.Style{Color: accent, FontWeight: core.FontWeightSemibold})}
@@ -385,7 +395,7 @@ func (w *workspace) clipCard(i int, c excerpt) core.Node {
 					w.message(m.ClipEmpty())
 					return
 				}
-				replacement.note, replacement.resolved, replacement.excluded = c.note, c.resolved, c.excluded
+				replacement.id, replacement.note, replacement.resolved, replacement.excluded = c.id, c.note, c.resolved, c.excluded
 				w.clips.items[i] = replacement
 				w.clipsChanged()
 				w.checkClips()
@@ -398,7 +408,7 @@ func (w *workspace) clipCard(i int, c excerpt) core.Node {
 				w.checkClips()
 			}})
 	}
-	return core.View{Style: core.Style{Background: paper, CornerRadius: 9, BorderColor: line, BorderWidth: 1, Padding: core.All(12), Gap: 7}, Children: parts}
+	return core.View{TestID: card, Style: core.Style{Background: paper, CornerRadius: 9, BorderColor: line, BorderWidth: 1, Padding: core.All(12), Gap: 7}, Children: parts}
 }
 
 func (w *workspace) clipsPane(cx *core.Scope) core.Node {

@@ -151,11 +151,11 @@ func TestHandoffClips(t *testing.T) {
 	app.Type("id:clip-1-note", "private")
 	app.Press("id:clip-1-include")
 	app.Press("id:clip-1-up")
-	app.Press("id:clip-1-include")
+	app.Press("id:clip-0-include")
 	if !app.Find("id:review-clips").Props.Disabled {
 		t.Fatal("empty delivery enabled")
 	}
-	app.Press("id:clip-1-include")
+	app.Press("id:clip-0-include")
 	app.Press("id:review-clips")
 	app.WaitFor("id:clips-copy", time.Second)
 	app.Press("id:clips-copy")
