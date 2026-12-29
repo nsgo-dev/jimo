@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "깃발"
   ratingValue: "별 {max}개 중 {value}개"
   listResults: "{n, plural, =0 {결과 없음} other {결과 #개}}"
+  sheetGrabber: "패널 크기"
+  editCut: "오려두기"
+  editCopy: "복사"
+  editPaste: "붙여넣기"
+  editSelectAll: "모두 선택"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "참고"
   alertTip: "팁"

@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "पात"
   ratingValue: "{value} {max} तारों में"
   listResults: "परिणाम: {n, number}"
+  sheetGrabber: "पैनल का आकार"
+  editCut: "काटें"
+  editCopy: "कॉपी करें"
+  editPaste: "चिपकाएँ"
+  editSelectAll: "सभी चुनें"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "नोट"
   alertTip: "सुझाव"

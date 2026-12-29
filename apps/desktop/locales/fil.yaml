@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Bandila"
   ratingValue: "{value} sa {max} bituin"
   listResults: "Mga resulta: {n, number}"
+  sheetGrabber: "Laki ng panel"
+  editCut: "I-cut"
+  editCopy: "Kopyahin"
+  editPaste: "I-paste"
+  editSelectAll: "Piliin lahat"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Paalala"
   alertTip: "Tandaan"

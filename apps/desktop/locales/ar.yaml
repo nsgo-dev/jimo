@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "أعلام"
   ratingValue: "قيمة {value} من {max} نجوم"
   listResults: "النتائج: {n, number}"
+  sheetGrabber: "حجم اللوحة"
+  editCut: "قص"
+  editCopy: "نسخ"
+  editPaste: "لصق"
+  editSelectAll: "تحديد الكل"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "ملاحظة"
   alertTip: "نصيحة"

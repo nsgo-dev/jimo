@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Sarkanās karogu"
   ratingValue: "{value} no {max} zvaigžņām"
   listResults: "Rezultāti: {n, number}"
+  sheetGrabber: "Paneļa izmērs"
+  editCut: "Izgriezt"
+  editCopy: "Kopēt"
+  editPaste: "Ielīmēt"
+  editSelectAll: "Atlasīt visu"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Piezīme"
   alertTip: "Padoms"

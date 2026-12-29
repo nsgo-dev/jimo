@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Bafu"
   ratingValue: "{value} ya {max} nyota"
   listResults: "Matokeo: {n, number}"
+  sheetGrabber: "Ukubwa wa paneli"
+  editCut: "Kata"
+  editCopy: "Nakili"
+  editPaste: "Bandika"
+  editSelectAll: "Chagua vyote"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Kumbusho"
   alertTip: "Mashaurio"

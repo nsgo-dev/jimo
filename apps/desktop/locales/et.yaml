@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Lipnähud"
   ratingValue: "{value} tähest {max} tähest"
   listResults: "Tulemused: {n, number}"
+  sheetGrabber: "Paneeli suurus"
+  editCut: "Lõika"
+  editCopy: "Kopeeri"
+  editPaste: "Kleebi"
+  editSelectAll: "Vali kõik"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Märkus"
   alertTip: "Nõukogu"

@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "തളർത്തുകൾ"
   ratingValue: "{value} താരങ്ങളിൽ {max}"
   listResults: "ഫലങ്ങൾ: {n, number}"
+  sheetGrabber: "പാനലിന്റെ വലുപ്പം"
+  editCut: "മുറിക്കുക"
+  editCopy: "കോപ്പി ചെയ്യുക"
+  editPaste: "ഒട്ടിക്കുക"
+  editSelectAll: "എല്ലാം തിരഞ്ഞെടുക്കുക"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "കുറിപ്പ്"
   alertTip: "ചുരുക്കം"

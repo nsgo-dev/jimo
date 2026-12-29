@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Σήματα"
   ratingValue: "{value} από {max} αστέρια"
   listResults: "Αποτελέσματα: {n, number}"
+  sheetGrabber: "Μέγεθος πλαισίου"
+  editCut: "Αποκοπή"
+  editCopy: "Αντιγραφή"
+  editPaste: "Επικόλληση"
+  editSelectAll: "Επιλογή όλων"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Σημείωση"
   alertTip: "Συμβουλή"

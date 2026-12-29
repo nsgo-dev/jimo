@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Vlajky"
   ratingValue: "{value} z {max} hviezdičiek"
   listResults: "Výsledky: {n, number}"
+  sheetGrabber: "Veľkosť panela"
+  editCut: "Vystrihnúť"
+  editCopy: "Kopírovať"
+  editPaste: "Prilepiť"
+  editSelectAll: "Vybrať všetko"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Poznámka"
   alertTip: "Tip"

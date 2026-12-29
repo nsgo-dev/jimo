@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Drapeaux"
   ratingValue: "{value} étoiles sur {max}"
   listResults: "{n, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}"
+  sheetGrabber: "Taille du panneau"
+  editCut: "Couper"
+  editCopy: "Copier"
+  editPaste: "Coller"
+  editSelectAll: "Tout sélectionner"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Note"
   alertTip: "Conseil"

@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "झण्डाहरू"
   ratingValue: "{value} ताराहरूमा {max}"
   listResults: "परिणामहरू: {n, number}"
+  sheetGrabber: "प्यानलको आकार"
+  editCut: "काट्नुहोस्"
+  editCopy: "प्रतिलिपि गर्नुहोस्"
+  editPaste: "टाँस्नुहोस्"
+  editSelectAll: "सबै छान्नुहोस्"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "नोट"
   alertTip: "सुझाव"

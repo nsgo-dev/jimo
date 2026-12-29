@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Flagg"
   ratingValue: "{value} av {max} stjerner"
   listResults: "Resultater: {n, number}"
+  sheetGrabber: "Panelstørrelse"
+  editCut: "Klipp ut"
+  editCopy: "Kopier"
+  editPaste: "Lim inn"
+  editSelectAll: "Marker alt"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Notat"
   alertTip: "Tips"

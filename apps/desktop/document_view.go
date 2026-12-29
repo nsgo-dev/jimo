@@ -152,7 +152,8 @@ func (w *workspace) documentOutline(cx *core.Scope) core.Node {
 	if len(items) == 0 {
 		items = append(items, core.Text{Content: m.NoHeadings(), Style: caption})
 	}
-	return core.View{Style: core.Style{Width: core.Pt(204), Background: surface, Padding: core.All(12), Gap: 8}, Children: []core.Node{core.Text{Content: m.Outline(), Style: caption}, core.Scroll{Style: fill, Children: items}}}
+	return core.View{Style: core.Style{Width: core.Pt(204), Background: surface, Padding: core.All(12), Gap: 8}, Children: []core.Node{core.Text{Content: m.Outline(), Style: caption},
+		w.identified("outline", fill, core.Scroll{Style: fill, Children: items})}}
 }
 
 func (w *workspace) systemPreview() {

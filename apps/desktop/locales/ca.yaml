@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Banderes"
   ratingValue: "{value} de {max} estrelles"
   listResults: "Resultats: {n, number}"
+  sheetGrabber: "Mida del tauler"
+  editCut: "Retalla"
+  editCopy: "Copia"
+  editPaste: "Enganxa"
+  editSelectAll: "Selecciona-ho tot"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Nota"
   alertTip: "Consell"

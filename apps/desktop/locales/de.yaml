@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Flaggen"
   ratingValue: "{value} von {max} Sternen"
   listResults: "{n, plural, =0 {Keine Ergebnisse} one {# Ergebnis} other {# Ergebnisse}}"
+  sheetGrabber: "Bereichsgröße"
+  editCut: "Ausschneiden"
+  editCopy: "Kopieren"
+  editPaste: "Einsetzen"
+  editSelectAll: "Alles auswählen"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Hinweis"
   alertTip: "Tipp"

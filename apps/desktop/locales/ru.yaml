@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Флаги"
   ratingValue: "{value} из {max} звёзд"
   listResults: "Результаты: {n, number}"
+  sheetGrabber: "Размер панели"
+  editCut: "Вырезать"
+  editCopy: "Копировать"
+  editPaste: "Вставить"
+  editSelectAll: "Выбрать всё"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Примечание"
   alertTip: "Совет"

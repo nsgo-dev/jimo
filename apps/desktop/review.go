@@ -296,7 +296,7 @@ func (w *workspace) compareDialog() core.Node {
 				if v == 2 {
 					other, label = r.after, r.label
 				}
-				return core.View{Style: core.Style{Gap: 8}, Children: []core.Node{
+				return core.View{TestID: fmt.Sprintf("perspective-%d", v), Style: core.Style{Gap: 8}, Children: []core.Node{
 					core.Text{Style: caption, Content: m.PreviousVersion() + "   →   " + label},
 					diff.View{TestID: "base-diff", OldValue: func() string { return r.bound.original }, NewValue: func() string { return other }, Language: w.file.format.language(), SoftWrap: true, Style: diffStyle(cx, r.bound.original, other)},
 				}}

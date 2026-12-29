@@ -375,6 +375,11 @@ github.com/nsgo-dev/nsgo/base/locales:
   emojiCategoryFlags: "Liput"
   ratingValue: "{value} tähteä {max} täristä"
   listResults: "Tulokset: {n, number}"
+  sheetGrabber: "Paneelin koko"
+  editCut: "Leikkaa"
+  editCopy: "Kopioi"
+  editPaste: "Sijoita"
+  editSelectAll: "Valitse kaikki"
 github.com/nsgo-dev/nsgo/base/textview/locales:
   alertNote: "Huomio"
   alertTip: "Vinkki"

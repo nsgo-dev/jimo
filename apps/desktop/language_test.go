@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -189,6 +190,33 @@ func TestEveryLanguage(t *testing.T) {
 			}
 			if base.In(tag).ListResults(2) == base.In(tag).ListResults(3) {
 				t.Error("non-varying result count")
+			}
+		})
+	}
+}
+
+// NSGo supplies this menu but translates it into only a few languages.
+func TestEditorMenuLanguages(t *testing.T) {
+	if nsgotest.Target() != "" {
+		t.Skip("uses mock menu")
+	}
+	for _, lang := range []string{"ar", "bg", "de"} {
+		t.Run(lang, func(t *testing.T) {
+			app := nsgotest.Start(t, func(cx *core.Scope) core.Node {
+				return editorRoot(cx, launchRequest{doc: &document{original: "word\n\nmore\n"}})
+			},
+				nsgotest.Locale(lang), nsgotest.Size(1040, 720), nsgotest.Environment(core.Environment{OS: core.OSMacOS, Idiom: core.IdiomDesktop}))
+			app.WaitFor("id:writing", time.Second)
+			app.RightClick("id:rich-editor-content")
+			var got []string
+			for _, item := range app.PopupMenu {
+				if !item.Separator {
+					got = append(got, item.Label)
+				}
+			}
+			m := locales.In(lang)
+			if want := []string{m.Paste(), m.SelectAll()}; !slices.Equal(got, want) {
+				t.Fatalf("got %q, want %q", got, want)
 			}
 		})
 	}
