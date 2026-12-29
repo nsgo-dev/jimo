@@ -51,7 +51,8 @@ func (w *workspace) inboxBar(*core.Scope) core.Node {
 	if len(q) == 0 {
 		return nil
 	}
-	return core.View{Style: row.Merge(core.Style{Background: surface, Padding: core.Symmetric(4, 14)}), Children: []core.Node{
+	// Named by its file, the bar does not hand a pressed button's focus to the next file's.
+	return core.View{TestID: "inbox-" + q[0], Style: row.Merge(core.Style{Background: surface, Padding: core.Symmetric(4, 14)}), Children: []core.Node{
 		core.Text{Style: fill.Merge(caption), MaxLines: 1, Content: fmt.Sprintf("%s  ·  %d", filepath.Base(q[0]), len(q))},
 		ui.Button{TestID: "open-next", Text: w.msg().Open(), OnPress: w.nextFile}, ui.Button{TestID: "skip-next", Variant: ui.ButtonGhost, Text: w.msg().Close(), OnPress: func() { w.inbox.Set(q[1:]) }},
 	}}
